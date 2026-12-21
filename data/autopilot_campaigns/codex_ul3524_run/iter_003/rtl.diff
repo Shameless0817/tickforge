@@ -1,0 +1,28 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -3,5 +3,5 @@
+     import tickforge_wire_pkg::*;
+ #(
+-    parameter int unsigned BASE_QUOTE_QTY = 6,
++    parameter int unsigned BASE_QUOTE_QTY = 8,
+     parameter int unsigned BACKOFF_TICKS = 8
+ ) (
+@@ -67,10 +67,16 @@
+                        (ask > ~BACKOFF_TICKS ? 32'hffff_ffff : ask + BACKOFF_TICKS) : ask;
+ 
++    // Share the size selector across both sides, parallel to price logic.
++    logic [31:0] bid_size, ask_size, base_size;
++    assign base_size = (inventory_q != 0 && inventory_q >= -3 && inventory_q <= 3)
++                       ? (BASE_QUOTE_QTY >> 1) : BASE_QUOTE_QTY;
++    assign bid_size = inventory_q > 0 ? 32'd1 : base_size;
++    assign ask_size = inventory_q < 0 ? 32'd1 : base_size;
++
+     assign m_axis_order_tvalid = full_q;
+     assign m_axis_order_tdata = held_q;
+     assign order_data = pack_order(
+         in_ts, in_seq, in_sym, ACT_QUOTE_BOTH, 8'd0,
+-        quote_bid, quote_ask, inventory_q > 0 ? 32'd1 : BASE_QUOTE_QTY,
+-        inventory_q < 0 ? 32'd1 : BASE_QUOTE_QTY
++        quote_bid, quote_ask, bid_size, ask_size
+     );
+ 

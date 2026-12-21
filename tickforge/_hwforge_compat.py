@@ -412,9 +412,21 @@ except ImportError:
                 ]
             if t == "codex":
                 return [
-                    "codex", "exec", "--model", self.cfg.model,
-                    "-c", f'model_reasoning_effort="{self.cfg.reasoning_effort}"',
-                    "--cd", str(workdir), "--json", prompt,
+                    "codex",
+                    "exec",
+                    "--model",
+                    self.cfg.model,
+                    "-c",
+                    f'model_reasoning_effort="{self.cfg.reasoning_effort}"',
+                    "-c",
+                    'approval_policy="never"',
+                    "--sandbox",
+                    "workspace-write",
+                    "--ephemeral",
+                    "--cd",
+                    str(workdir),
+                    "--json",
+                    prompt,
                 ]
             if t == "gemini-cli":
                 return [

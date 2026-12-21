@@ -1,0 +1,48 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -18,7 +18,6 @@
+ );
+ 
+-    logic full_q;
+-    logic [255:0] held_q, order_data;
+-    assign s_axis_tick_tready = !full_q || m_axis_order_tready;
++    logic [255:0] order_data;
++    assign s_axis_tick_tready = !m_axis_order_tvalid || m_axis_order_tready;
+ 
+     // Decode incoming 256-bit TickMsg
+@@ -69,25 +68,26 @@
+     // Share the size selector across both sides, parallel to price logic.
+     logic [31:0] bid_size, ask_size, base_size;
+-    assign base_size = (inventory_q != 0 && inventory_q >= -3 && inventory_q <= 3)
+-                       ? (BASE_QUOTE_QTY >> 1) : BASE_QUOTE_QTY;
++    // Upper bits are all zero for 0..3 and all one for -4..-1.
++    logic small_position;
++    assign small_position = (|inventory_q[1:0]) &&
++                            ((~|inventory_q[31:2]) || (&inventory_q[31:2]));
++    assign base_size = small_position ? 32'd5 : BASE_QUOTE_QTY;
+     assign bid_size = inventory_q > 0 ? 32'd1 : base_size;
+     assign ask_size = inventory_q < 0 ? 32'd1 : base_size;
+ 
+-    assign m_axis_order_tvalid = full_q;
+-    assign m_axis_order_tdata = held_q;
++    always_ff @(posedge clk) begin
++        if (!rst_n) begin
++            m_axis_order_tvalid <= 1'b0;
++            m_axis_order_tdata <= '0;
++        end else if (s_axis_tick_tready) begin
++            m_axis_order_tvalid <= s_axis_tick_tvalid && emit_quote;
++            if (s_axis_tick_tvalid && emit_quote) m_axis_order_tdata <= order_data;
++        end
++    end
++
+     assign order_data = pack_order(
+         in_ts, in_seq, in_sym, ACT_QUOTE_BOTH, 8'd0,
+         quote_bid, quote_ask, bid_size, ask_size
+     );
+-
+-    always_ff @(posedge clk) begin
+-        if (!rst_n) begin
+-            full_q <= 0;
+-            held_q <= 0;
+-        end else if (s_axis_tick_tready) begin
+-            full_q <= s_axis_tick_tvalid && emit_quote;

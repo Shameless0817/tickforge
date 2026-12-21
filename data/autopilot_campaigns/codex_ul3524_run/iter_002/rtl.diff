@@ -1,0 +1,48 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -3,5 +3,5 @@
+     import tickforge_wire_pkg::*;
+ #(
+-    parameter int unsigned BASE_QUOTE_QTY = 5,
++    parameter int unsigned BASE_QUOTE_QTY = 6,
+     parameter int unsigned BACKOFF_TICKS = 8
+ ) (
+@@ -18,8 +18,7 @@
+ );
+ 
+-    // Backpressure-safe pipeline enable (II=1 when downstream ready)
+-    logic pipe_en;
+-    assign pipe_en            = (~m_axis_order_tvalid) | m_axis_order_tready;
+-    assign s_axis_tick_tready = pipe_en;
++    logic full_q;
++    logic [255:0] held_q, order_data;
++    assign s_axis_tick_tready = !full_q || m_axis_order_tready;
+ 
+     // Decode incoming 256-bit TickMsg
+@@ -60,8 +59,29 @@
+ 
+     // Retreat on inventory risk or thin depth, saturating at wire limits.
+-    assign quote_bid = (inventory_q > 0 || bqty <= (aqty >> 1)) ?
++    logic retreat_bid, retreat_ask;
++    assign retreat_bid = inventory_q >= 2 || bqty <= (aqty >> 1);
++    assign retreat_ask = inventory_q <= -2 || aqty <= (bqty >> 1);
++    assign quote_bid = retreat_bid ?
+                        (bid > BACKOFF_TICKS ? bid - BACKOFF_TICKS : 32'd1) : bid;
+-    assign quote_ask = (inventory_q < 0 || aqty <= (bqty >> 1)) ?
++    assign quote_ask = retreat_ask ?
+                        (ask > ~BACKOFF_TICKS ? 32'hffff_ffff : ask + BACKOFF_TICKS) : ask;
++
++    assign m_axis_order_tvalid = full_q;
++    assign m_axis_order_tdata = held_q;
++    assign order_data = pack_order(
++        in_ts, in_seq, in_sym, ACT_QUOTE_BOTH, 8'd0,
++        quote_bid, quote_ask, inventory_q > 0 ? 32'd1 : BASE_QUOTE_QTY,
++        inventory_q < 0 ? 32'd1 : BASE_QUOTE_QTY
++    );
++
++    always_ff @(posedge clk) begin
++        if (!rst_n) begin
++            full_q <= 0;
++            held_q <= 0;
++        end else if (s_axis_tick_tready) begin
++            full_q <= s_axis_tick_tvalid && emit_quote;

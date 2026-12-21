@@ -14,6 +14,7 @@ from tickforge.autopilot.runner import (
     AutopilotConfig,
     evaluate_strategy_once,
     load_strategy_golden,
+    run_autopilot_campaign,
     run_autopilot_iteration,
 )
 from tickforge.exchange.simulator import run_latency_sweep
@@ -302,22 +303,21 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
         run_vivado=args.use_vivado,
         dataset_seed=args.seed,
     )
-    last_report = {}
-    for i in range(1, args.iterations + 1):
-        last_report = run_autopilot_iteration(
-            cfg,
-            iteration=i,
-            invoke_agent=not args.eval_only,
-        )
-        sc = last_report["scores"]["composite_score"]
-        t2t = last_report["hardware"]["t2t_p999_ns"]
-        pnl = last_report["financial"]["val"]["net_pnl_ticks"]
+    traj = run_autopilot_campaign(
+        cfg,
+        iterations=args.iterations,
+        invoke_agent=not args.eval_only,
+    )
+    for e in traj["iterations"]:
         console.print(
-            f"  [cyan]Iter {i:03d}[/cyan] · valid={last_report['valid']} · "
-            f"T2T_p999={t2t:.2f} ns · val_PnL={pnl:.1f} ticks · score={sc:.2f}/100"
+            f"  [cyan]Iter {e['iteration']:03d}[/cyan] ({e['agent_label']}) · valid={e['valid']} · "
+            f"T2T={e['t2t_p999_ns']:.2f} ns ({e['latency_cycles']} cyc) · "
+            f"val_PnL={e['val_net_pnl_ticks']:+.1f} · heldout_PnL={e['heldout_net_pnl_ticks'] or 0:+.1f} · "
+            f"score={e['composite_score']:.2f}/100 · diff=+{e['rtl_lines_added']}/-{e['rtl_lines_removed']}"
         )
-    console.print(f"[green]Ledger written ->[/green] {cfg.run_dir / 'ledger.jsonl'}")
-    return 0 if last_report.get("valid") else 1
+    console.print(f"[green]Trajectory written ->[/green] {cfg.run_dir / 'trajectory.json'}")
+    best = traj.get("best_entry")
+    return 0 if best and best.get("valid") else 1
 
 
 def _cmd_export_site(args: argparse.Namespace) -> int:

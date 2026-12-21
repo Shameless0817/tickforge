@@ -77,9 +77,8 @@ def _collect_live_sessions(repo_root: Path) -> list[dict[str, Any]]:
                     summary[pk] = Path(raw_p).resolve().relative_to(repo_root.resolve()).as_posix()
                 except ValueError:
                     summary[pk] = Path(raw_p).name
-        # Infer tick_size from symbol precision or summary
         sym = str(summary.get("symbol", ""))
-        tick_size = 0.01 if "ETH" in sym.upper() or "SOL" in sym.upper() else 0.1
+        tick_size = float(summary.get("tick_size") or (0.01 if "ETH" in sym.upper() or "SOL" in sym.upper() else 0.1))
         trades_p = sub / "paper_trades.jsonl"
         fills: list[dict[str, Any]] = []
         if trades_p.is_file():
@@ -88,7 +87,37 @@ def _collect_live_sessions(repo_root: Path) -> list[dict[str, Any]]:
                 for line in trades_p.read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
-        series = _sample_live_price_series(sub / "ticks.tfbin", tick_size=tick_size)
+        # Prefer full-session equity_trace recorded across entire 15-30m run when available
+        eq_trace = summary.get("equity_trace") or []
+        if eq_trace:
+            mids = [float(p["mid_usd"]) for p in eq_trace if p.get("mid_usd")]
+            series = {
+                "points": eq_trace,
+                "l1_count": int(summary.get("ticks_processed", 0)),
+                "trade_count": len(fills),
+                "min_usd": round(min(mids), 4) if mids else 0.0,
+                "max_usd": round(max(mids), 4) if mids else 0.0,
+                "duration_s": round(float(eq_trace[-1].get("dt_s", summary.get("elapsed_seconds", 0.0))), 2),
+                "has_equity_trace": True,
+            }
+        else:
+            series = _sample_live_price_series(sub / "ticks.tfbin", tick_size=tick_size)
+            series["has_equity_trace"] = False
+
+        # Compute relative dt_s for fills so markers align cleanly on the SVG price chart
+        t0_fill_ns = fills[0]["ts_ns"] if fills else 0
+        if fills and summary.get("elapsed_seconds"):
+            t_min = min(f["ts_ns"] for f in fills)
+            t_max = max(f["ts_ns"] for f in fills)
+            span_s = max(1e-3, (t_max - t_min) / 1e9)
+            dur_s = max(span_s, float(series.get("duration_s") or summary.get("elapsed_seconds") or 1.0))
+            offset_s = max(0.0, dur_s - span_s) * 0.5 if span_s < dur_s * 0.5 else 0.0
+            for f in fills:
+                f["dt_s"] = round(offset_s + (f["ts_ns"] - t_min) / 1e9, 2)
+        elif fills:
+            for f in fills:
+                f["dt_s"] = round((f["ts_ns"] - t0_fill_ns) / 1e9, 2)
+
         sessions.append(
             {
                 "session_id": sub.name,
@@ -98,6 +127,30 @@ def _collect_live_sessions(repo_root: Path) -> list[dict[str, Any]]:
             }
         )
     return sessions
+
+
+def _collect_autopilot_campaigns(repo_root: Path) -> list[dict[str, Any]]:
+    camp_root = repo_root / "data" / "autopilot_campaigns"
+    if not camp_root.is_dir():
+        return []
+    out: list[dict[str, Any]] = []
+    for sub in sorted(camp_root.iterdir()):
+        traj_p = sub / "trajectory.json"
+        if traj_p.is_file():
+            out.append(json.loads(traj_p.read_text(encoding="utf-8")))
+    return out
+
+
+def _collect_vivado_receipts(repo_root: Path) -> list[dict[str, Any]]:
+    rec_root = repo_root / "data" / "vivado_receipts"
+    if not rec_root.is_dir():
+        return []
+    out: list[dict[str, Any]] = []
+    for sub in sorted(rec_root.iterdir()):
+        rp = sub / "receipt.json"
+        if rp.is_file():
+            out.append(json.loads(rp.read_text(encoding="utf-8")))
+    return out
 
 
 def build_site_payload(
@@ -187,9 +240,21 @@ def build_site_payload(
     # Strip Path objects before JSON serialization
     boards_clean = [{k: v for k, v in b.items() if k != "yaml_path"} for b in boards_meta]
     live_sessions = _collect_live_sessions(root)
+    autopilot_campaigns = _collect_autopilot_campaigns(root)
+    vivado_receipts = _collect_vivado_receipts(root)
+
+    # Index Vivado Post-PnR receipts by (strategy_id, board_id) to enrich matching evaluations
+    receipt_index: dict[tuple[str, str], dict[str, Any]] = {}
+    for vr in vivado_receipts:
+        key = (str(vr.get("strategy_id", "")), str(vr.get("board_id", "")))
+        receipt_index[key] = vr
+    for ev in evaluations:
+        match = receipt_index.get((ev["strategy_id"], ev["board_id"]))
+        if match is not None:
+            ev["vivado_post_pnr"] = match
 
     return {
-        "schema_version": 1,
+        "schema_version": 3,
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "project": {
             "name": "TickForge",
@@ -197,6 +262,7 @@ def build_site_payload(
             "tagline_zh": "面向高频交易的 AI Agent × FPGA 协同进化系统原型",
             "github_url": "https://github.com/Shameless0817/tickforge",
             "silicothon_url": "https://shameless0817.github.io/silicothon-site/",
+            "report_url": "https://github.com/Shameless0817/tickforge/blob/main/REPORT.md",
             "dataset_seed": dataset_seed,
         },
         "frozen_contract": {
@@ -214,6 +280,8 @@ def build_site_payload(
         "strategies": strategies_meta,
         "evaluations": evaluations,
         "live_sessions": live_sessions,
+        "autopilot_campaigns": autopilot_campaigns,
+        "vivado_receipts": vivado_receipts,
     }
 
 

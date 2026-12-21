@@ -1,0 +1,1 @@
+Parallel bit reductions detect one to three lots of exposure and select a five-lot reducing quote before the single output register, preserving II=1. Raising that quote from four lots aims to capture more spread while retaining the one-lot limit on the side that adds exposure.

@@ -12,6 +12,11 @@ dist/
 .tickforge_runs/
 site/
 verilator_cache/
+ticks_full.tfbin
+data/autopilot_campaigns/*/iter_*/pre/
+data/autopilot_campaigns/*/iter_*/post/
+data/autopilot_campaigns/*/iter_*/agent_*.log
+data/autopilot_campaigns/*/best_snapshot/
 obj_dir/
 *.vcd
 *.fst

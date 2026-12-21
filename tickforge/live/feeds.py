@@ -53,7 +53,7 @@ class CryptoFeedConfig:
     ws_url_override: str | None = None
     connect_timeout_s: float = 10.0
     read_timeout_s: float = 15.0
-    max_reconnects: int = 3
+    max_reconnects: int = 10
 
     def resolved_precision(self) -> tuple[float, float]:
         dt, dl = default_symbol_precision(self.symbol)

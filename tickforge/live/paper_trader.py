@@ -136,6 +136,8 @@ class StreamingPaperBroker:
         self.max_drawdown_ticks = 0.0
         self._fill_seq = 2_000_000_000
         self.fills: list[PaperFillEvent] = []
+        self._t0_ns: int | None = None
+        self.equity_trace: list[dict[str, Any]] = []
 
     @property
     def mid_px_ticks(self) -> float:
@@ -325,7 +327,9 @@ class StreamingPaperBroker:
                 self.pending_orders.append((t_mkt + self.total_reaction_ns, checked))
                 emitted = checked
 
-        # 5. Update MTM equity / drawdown
+        # 5. Update MTM equity / drawdown & record periodic trace point
+        if self._t0_ns is None:
+            self._t0_ns = t_mkt
         if self.mid_px_ticks > 0.0:
             eq = self.net_pnl_ticks
             if eq > self.peak_equity_ticks:
@@ -333,6 +337,15 @@ class StreamingPaperBroker:
             dd = self.peak_equity_ticks - eq
             if dd > self.max_drawdown_ticks:
                 self.max_drawdown_ticks = dd
+            if self.ticks_processed == 1 or self.ticks_processed % 50 == 0:
+                self.equity_trace.append(
+                    {
+                        "dt_s": round((t_mkt - self._t0_ns) / 1e9, 2),
+                        "mid_usd": round(self.mid_px_ticks * self.tick_size, 4),
+                        "mtm_pnl_usd": round(self.net_pnl_usd, 4),
+                        "inventory_lots": self.inventory,
+                    }
+                )
 
         return emitted
 
@@ -378,12 +391,21 @@ class PaperSessionResult:
     ticks_bin_path: Path
     trades_jsonl_path: Path
     summary_json_path: Path
+    tick_size: float = 0.1
+    lot_size: float = 0.05
+    started_at_utc: str = ""
+    finished_at_utc: str = ""
+    equity_trace: tuple[dict[str, Any], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "mode": self.mode,
             "venue": self.venue,
             "symbol": self.symbol,
+            "tick_size": self.tick_size,
+            "lot_size": self.lot_size,
+            "started_at_utc": self.started_at_utc,
+            "finished_at_utc": self.finished_at_utc,
             "strategy_id": self.strategy_id,
             "board_id": self.board_id,
             "fpga_t2t_ns": round(self.fpga_t2t_ns, 3),
@@ -401,6 +423,7 @@ class PaperSessionResult:
             "elapsed_seconds": round(self.elapsed_seconds, 3),
             "verilator_audit": self.verilator_audit,
             "latency_sweep": list(self.latency_sweep),
+            "equity_trace": list(self.equity_trace),
             "ticks_bin_path": str(self.ticks_bin_path),
             "trades_jsonl_path": str(self.trades_jsonl_path),
             "summary_json_path": str(self.summary_json_path),
@@ -443,10 +466,15 @@ async def run_paper_trading_session_async(
                 venue = str(m.get("venue", venue))
                 symbol = str(m.get("symbol", symbol))
 
+    # Scale competitor queue latency consistently with venue gateway physics
+    # (for Crypto cloud co-lo at 15 us link, competing MMs also incur ~60 us gateway RTT)
     sim_cfg = ExchangeSimConfig(
         compute_latency_ns=fpga_t2t_ns,
         link_oneway_ns=cfg.crypto_link_oneway_ns,
+        queue_competitor_latency_ns=max(400.0, cfg.crypto_link_oneway_ns * 4.0),
     )
+
+    started_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
     trades_fh = trades_jsonl_path.open("w", encoding="utf-8")
 
@@ -489,13 +517,19 @@ async def run_paper_trading_session_async(
         trades_fh.close()
 
     elapsed = max(1e-6, time.monotonic() - t0)
-    write_ticks_bin(ticks_bin_path, recorded_ticks)
+    finished_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    # Persist compact audit window (up to 4000 ticks) as ticks.tfbin and full stream if larger
+    if len(recorded_ticks) > 4000:
+        write_ticks_bin(cfg.out_dir / "ticks_full.tfbin", recorded_ticks)
+        write_ticks_bin(ticks_bin_path, recorded_ticks[:4000])
+    else:
+        write_ticks_bin(ticks_bin_path, recorded_ticks)
 
     # Optional post-session REAL Verilator bit-exact audit on the exact recorded live stream!
     verilator_dict: dict[str, Any] | None = None
     actual_fpga_t2t_ns = fpga_t2t_ns
     if cfg.verify_rtl and recorded_ticks:
-        audit_slice = recorded_ticks[: min(len(recorded_ticks), 1000)]
+        audit_slice = recorded_ticks[: min(len(recorded_ticks), 2000)]
         vres: VerilatorRunResult = run_verilator_verification(
             frozen_dir=cfg.repo_root / "hardware" / "frozen",
             strategy_dir=cfg.strategy_dir,
@@ -509,21 +543,42 @@ async def run_paper_trading_session_async(
         if vres.latency_p999_cycles > 0:
             actual_fpga_t2t_ns = compute_physical_latency_ns(vres.latency_p999_cycles, board.target_clock_mhz)
 
-    # Post-session latency sensitivity sweep on the EXACT recorded live session
+    # Post-session latency sensitivity sweep on the EXACT recorded live session (capped at 10k ticks for speed)
     sweep_points: list[LatencySweepPoint] = []
     if len(recorded_ticks) >= 10:
+        sweep_slice = recorded_ticks[: min(len(recorded_ticks), 15_000)]
         sweep_points = run_latency_sweep(
-            recorded_ticks,
+            sweep_slice,
             strategy,
             fpga_t2t_ns=actual_fpga_t2t_ns,
             link_oneway_ns=cfg.crypto_link_oneway_ns,
             risk_limits=risk_limits,
         )
 
+    # Downsample equity trace to <= 160 clean points for lightweight JSON/SVG rendering
+    raw_trace = broker.equity_trace
+    if len(raw_trace) > 160:
+        step = max(1, len(raw_trace) // 160)
+        sampled_trace = raw_trace[::step]
+        if sampled_trace[-1] != raw_trace[-1]:
+            sampled_trace.append(raw_trace[-1])
+    else:
+        sampled_trace = raw_trace
+
+    def _rel_path(p: Path) -> Path:
+        try:
+            return Path(p.resolve().relative_to(cfg.repo_root.resolve()).as_posix())
+        except ValueError:
+            return p
+
     res = PaperSessionResult(
         mode=mode,
         venue=venue,
         symbol=symbol,
+        tick_size=tick_size,
+        lot_size=lot_size,
+        started_at_utc=started_utc,
+        finished_at_utc=finished_utc,
         strategy_id=strategy_id,
         board_id=board.board_id,
         fpga_t2t_ns=actual_fpga_t2t_ns,
@@ -541,9 +596,10 @@ async def run_paper_trading_session_async(
         elapsed_seconds=elapsed,
         verilator_audit=verilator_dict,
         latency_sweep=tuple(p.to_dict() for p in sweep_points),
-        ticks_bin_path=ticks_bin_path,
-        trades_jsonl_path=trades_jsonl_path,
-        summary_json_path=summary_json_path,
+        equity_trace=tuple(sampled_trace),
+        ticks_bin_path=_rel_path(ticks_bin_path),
+        trades_jsonl_path=_rel_path(trades_jsonl_path),
+        summary_json_path=_rel_path(summary_json_path),
     )
     summary_json_path.write_text(json.dumps(res.to_dict(), indent=2) + "\n", encoding="utf-8")
     return res

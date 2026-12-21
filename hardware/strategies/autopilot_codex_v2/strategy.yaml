@@ -1,0 +1,12 @@
+strategy_id: autopilot_codex_v2
+name: "Inventory-aware L1 market maker"
+description: >
+  Quote eight lots when flat. With inventory, quote one lot on the side
+  that adds exposure and five lots on the reducing side at one to three
+  lots of exposure, otherwise eight on the reducing side. Retreat eight
+  ticks when adding to at least two lots or at half depth or thinner.
+board_profile: alveo_ul3524_hft
+golden_module: "hardware.strategies.autopilot_codex_v2.golden:OfiMmV0Golden"
+params:
+  base_quote_qty: 8
+  backoff_ticks: 8

@@ -1,0 +1,32 @@
+{
+  "best_entry": {
+    "agent_label": "codex:gpt-6.3-astra",
+    "cancel_win_rate": 1.0,
+    "composite_score": 94.0,
+    "content_sha256": "sha256:4b0a7a5959ff3eba",
+    "fpga_vs_cpu_pnl_adv": 1644.56,
+    "gate_failures": [],
+    "hdl_language": "SystemVerilog",
+    "heldout_net_pnl_ticks": 1041.96,
+    "heldout_sharpe": 4.758,
+    "hypothesis": "A single registered L1 decision replaces three OFI and pricing stages with parallel comparisons, shifts and saturating price offsets. Moving each quote eight ticks away from the touch when it increases exposure or its queue is at most half the opposite depth should reduce invento",
+    "iteration": 1,
+    "jitter_cycles": 0,
+    "latency_cycles": 2,
+    "overfit_warning": false,
+    "rolled_back": false,
+    "rtl_diff_excerpt": "--- a/rtl/strategy_core.sv\n+++ b/rtl/strategy_core.sv\n@@ -1,18 +1,8 @@\n-// TickForge Seed Strategy #1: ofi_mm_v0\n-// Multi-level 4-depth LOB cache + Order Flow Imbalance (OFI) EMA + Avellaneda-Stoikov inventory skew\n-// + Toxic-flow CANCEL_ALL guard.\n-// Synthesizable SystemVerilog-2012, deterministic 3-cycle pipeline (+1 cycle HardRiskGuard = 4 cycles T2T, 0 jitter, II=1).\n+// One registered decision per accepted L1 update or trade.\n module strategy_core\n     import tickforge_wire_pkg::*;\n #(\n-    parameter int unsigned OFI_SHIFT         = 4,\n-    parameter int unsigned MAX_SKEW_TICKS    = 4,\n-    parameter int unsigned INV_GAMMA_NUM     = 1,\n-    parameter int unsigned INV_GAMMA_SHIFT   = 4,\n-    parameter int unsigned HALF_SPREAD_TICKS = 1,\n-    parameter int unsigned MIN_SPREAD_TICKS  = 1,\n-    parameter int unsigned BASE_QUOTE_QTY    = 5,\n-    parameter int unsigned TOXIC_OFI_THRESH  = 65,\n-    parameter int unsigned SOFT_POS_LIMIT    = 80\n+    parameter int unsigned BASE_QUOTE_QTY = 5,\n+    parameter int unsigned BACKOFF_TICKS = 8\n ) (\n     input  logic         clk,\n@@ -33,15 +23,4 @@\n     assign s_axis_tick_tready = pipe_en;\n \n-    // -------------------------------------------------------------------------\n-    // Stage 0 -> Stage 1: On-chip 4-Level LOB Cache + OFI EMA + Inventory State\n-    // -------------------------------------------------------------------------\n-    logic [31:0] lob_bid_px  [0:3];\n-    logic [31:0] lob_bid_qty [0:3];\n-    logic [31:0] lob_ask_px  [0:3];\n-    logic [31:0] lob_ask_qty [0:3];\n-    logic        book_valid_q;\n-    logic signed [31:0] inventory_q;\n-    logic signed [31:0] ofi_ema_q;\n-\n     // Decode incoming 256-bit TickMsg\n     logic [63:0] in_ts;\n@@ -54,6 +33,4 @@\n     logic [31:0] in_apx;\n     logic [31:0] in_bqty;\n-    logic [31:0] in_aqty;\n-\n     assign in_ts   = tick_ts(s_axis_tick_tdata);\n     assign in_seq  = tick_seq(s_axis_tick_tdata);\n@@ -65,329 +42,59 @@",
+    "rtl_lines_added": 50,
+    "rtl_lines_removed": 343,
+    "strategy_id": "autopilot_codex_v2",
+    "t2t_p999_ns": 3.103,
+    "timestamp": 1797867573.199,
+    "val_max_dd": 116.92,
+    "val_net_pnl_ticks": 668.6,
+    "val_sharpe": 3.595,
+    "valid": true
+  },
+  "total_iterations": 5,
+  "updated_at": 1797867893.868,
+  "valid_iterations": 5
+}

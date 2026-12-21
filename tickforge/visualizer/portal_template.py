@@ -1,4 +1,12 @@
-"""Institutional editorial interactive HTML/CSS/JS showcase portal for TickForge (v0.2)."""
+"""Institutional editorial interactive HTML/CSS/JS showcase portal for TickForge (v0.3).
+
+Renders 100% real measured data:
+- Interactive 350ns Race-to-Cancel Simulator
+- Strategy x Board Co-Design Matrix (upgraded with real Vivado Post-PnR Fmax receipts)
+- Real Multi-Iteration AI Coding Agent (Codex) Autopilot Trajectory + Syntax-Highlighted RTL Diff Viewer
+- 15-Minute Live Binance WebSocket Shadow Paper Trading (Mid-Price + Fill Markers + MTM USD & Inventory Curves)
+- Real AMD Vivado 2022.2 Post-PnR Timing / Utilization / Power Receipts + SHA-256 Frozen 6-Gate HardRiskGuard
+"""
 
 from __future__ import annotations
 
@@ -7,7 +15,7 @@ from typing import Any
 
 
 def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
-    """Render standalone 100%-bilingual (ZH/EN) narrative showcase SPA with interactive 350ns Race-to-Cancel simulator."""
+    """Render standalone 100%-bilingual (ZH/EN) flagship showcase SPA."""
     data_json = json.dumps(payload, ensure_ascii=False).replace("</script>", "<\\/script>")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -15,15 +23,15 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TickForge · AI-Agent × FPGA Co-Design HFT Autopilot</title>
-  <meta name="description" content="Prediction sets the deadline; silicon decides whether you make it. 3.10 ns (2-cycle, 0-jitter) Verilator-verified SystemVerilog market maker behind SHA-256 locked hardware risk guard, latency-aware queue matching, and live Binance shadow trading." />
+  <meta name="description" content="Prediction sets the deadline; silicon decides whether you make it. Verilator bit-exact RTL market maker, real AMD Vivado Post-PnR timing receipts, Codex multi-iteration Autopilot evolution, and 15-minute live Binance shadow trading." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="TickForge · AI-Agent × FPGA Co-Design HFT Autopilot" />
-  <meta property="og:description" content="3.10 ns UL3524 / 8.00 ns U50 Verilator bit-exact RTL market maker + SHA-256 immutable 6-gate HardRiskGuard + Latency-Aware Exchange + Live Binance Shadow Trading." />
+  <meta property="og:description" content="Verilator bit-exact 2-cycle RTL market maker + Real Vivado Post-PnR Fmax + Codex Autopilot RTL evolution + 15-min Live Binance Shadow Trading." />
   <meta property="og:url" content="https://shameless0817.github.io/tickforge/" />
   <meta property="og:image" content="https://shameless0817.github.io/tickforge/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TickForge · AI-Agent × FPGA HFT Co-Design Autopilot" />
-  <meta name="twitter:description" content="3.10 ns (2-cycle, 0-jitter, 0-DSP) RTL market maker with SHA-256 frozen hardware risk guard & live Binance shadow audit." />
+  <meta name="twitter:description" content="Real Vivado Post-PnR RTL timing + Codex Autopilot co-design trajectory + 15-min live Binance shadow trading." />
   <meta name="twitter:image" content="https://shameless0817.github.io/tickforge/og-card.png" />
   <style>
     :root {{
@@ -47,6 +55,9 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       --red: #dc2626;
       --red-bg: #fef2f2;
       --red-border: #fecaca;
+      --violet: #6d28d9;
+      --violet-bg: #f5f3ff;
+      --violet-border: #ddd6fe;
       --mono: ui-monospace, "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
     }}
@@ -69,7 +80,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     }}
     .topbar-inner {{
       display: flex; align-items: center; justify-content: space-between;
-      min-height: 56px; padding: 8px 0; gap: 14px; flex-wrap: wrap;
+      min-height: 56px; padding: 8px 0; gap: 12px; flex-wrap: wrap;
     }}
     .brand {{
       display: inline-flex; align-items: center; gap: 8px;
@@ -82,10 +93,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       vertical-align: -2px; animation: blink 1.1s steps(1) infinite;
     }}
     @keyframes blink {{ 50% {{ opacity: 0; }} }}
-    .nav {{ display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
+    .nav {{ display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }}
     .nav-btn {{
       border: 1px solid transparent; background: transparent; color: var(--ink-3);
-      padding: 6px 11px; border-radius: 6px; font-size: 0.84rem; font-weight: 500;
+      padding: 5px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 500;
       cursor: pointer; transition: all 0.12s; white-space: nowrap;
     }}
     .nav-btn:hover {{ color: var(--ink); background: var(--surface-2); }}
@@ -93,15 +104,14 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       color: var(--ink); background: var(--surface); border-color: var(--border-strong);
       font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }}
-    .top-right {{ display: flex; align-items: center; gap: 8px; }}
+    .top-right {{ display: flex; align-items: center; gap: 7px; }}
     .btn-outline {{
       border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2);
-      padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-family: var(--mono);
+      padding: 5px 10px; border-radius: 6px; font-size: 0.77rem; font-family: var(--mono);
       cursor: pointer; text-decoration: none; white-space: nowrap;
     }}
     .btn-outline:hover {{ border-color: var(--ink); color: var(--ink); }}
 
-    /* Hero */
     .hero {{
       padding: 28px 0 24px;
       border-bottom: 1px solid var(--border);
@@ -113,18 +123,15 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     }}
     @media (max-width: 960px) {{ .hero-grid {{ grid-template-columns: 1fr; }} }}
     .kicker {{
-      font-family: var(--mono); font-size: 0.74rem; color: var(--ink-3);
+      font-family: var(--mono); font-size: 0.73rem; color: var(--ink-3);
       display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;
     }}
     .dot-live {{ width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }}
     .hero h1 {{
-      margin: 0 0 8px; font-size: 1.92rem; font-weight: 760;
+      margin: 0 0 8px; font-size: 1.90rem; font-weight: 760;
       letter-spacing: -0.03em; line-height: 1.18;
     }}
-    .hero-thesis {{
-      margin: 0 0 10px; font-size: 0.98rem; font-weight: 600; color: var(--ink);
-      letter-spacing: -0.01em;
-    }}
+    .hero-thesis {{ margin: 0 0 10px; font-size: 0.98rem; font-weight: 600; color: var(--ink); }}
     .hero-desc {{ margin: 0 0 14px; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; max-width: 720px; }}
     .cli-pill {{
       display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
@@ -145,12 +152,13 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       padding: 13px 15px;
     }}
     .kpi-label {{ font-size: 0.71rem; font-family: var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }}
-    .kpi-val {{ font-family: var(--mono); font-size: 1.44rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }}
+    .kpi-val {{ font-family: var(--mono); font-size: 1.40rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }}
     .kpi-sub {{ font-size: 0.75rem; color: var(--ink-3); margin-top: 3px; }}
     .c-green {{ color: var(--green); }}
     .c-blue {{ color: var(--blue); }}
     .c-red {{ color: var(--red); }}
     .c-amber {{ color: var(--amber); }}
+    .c-violet {{ color: var(--violet); }}
 
     main {{ padding: 24px 0 56px; }}
     .section {{ display: none; }}
@@ -177,6 +185,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     .pill.blue {{ background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }}
     .pill.amber {{ background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }}
     .pill.red {{ background: var(--red-bg); border-color: var(--red-border); color: var(--red); }}
+    .pill.violet {{ background: var(--violet-bg); border-color: var(--violet-border); color: var(--violet); }}
 
     .seg-group {{
       display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
@@ -194,9 +203,8 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       padding: 6px 13px; border-radius: 7px; font-size: 0.78rem; font-family: var(--mono);
       font-weight: 600; cursor: pointer; white-space: nowrap;
     }}
-    .btn-primary:hover {{ background: #27272a; }}
 
-    /* Interactive 350ns Race Simulator */
+    /* Race simulator */
     .race-panel {{
       background: #09090b; color: #e4e4e7; border-radius: 10px;
       padding: 16px 18px; border: 1px solid #27272a;
@@ -209,35 +217,46 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
       font-family: var(--mono); font-size: 0.76rem; color: #a1a1aa;
     }}
-    .race-slider {{ width: 190px; accent-color: #10b981; cursor: pointer; }}
-    .race-stats {{
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
-    }}
+    .race-slider {{ width: 185px; accent-color: #10b981; cursor: pointer; }}
+    .race-stats {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }}
     @media (max-width: 820px) {{ .race-stats {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-    .race-stat {{
-      background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 10px 12px;
-    }}
+    .race-stat {{ background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 10px 12px; }}
     .race-stat-k {{ font-family: var(--mono); font-size: 0.68rem; color: #a1a1aa; text-transform: uppercase; }}
-    .race-stat-v {{ font-family: var(--mono); font-size: 1.05rem; font-weight: 700; margin-top: 3px; }}
+    .race-stat-v {{ font-family: var(--mono); font-size: 1.02rem; font-weight: 700; margin-top: 3px; }}
 
-    /* Evolution Diff Grid */
+    /* Diff & Code viewers */
     .diff-grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }}
     @media (max-width: 900px) {{ .diff-grid {{ grid-template-columns: 1fr; }} }}
-    .diff-card {{
-      border: 1px solid var(--border); border-radius: 9px; padding: 13px 14px; background: var(--bg);
-    }}
+    .diff-card {{ border: 1px solid var(--border); border-radius: 9px; padding: 13px 14px; background: var(--bg); }}
     .diff-old {{ font-family: var(--mono); font-size: 0.75rem; color: var(--red); background: var(--red-bg); padding: 4px 7px; border-radius: 5px; margin: 6px 0 4px; }}
     .diff-new {{ font-family: var(--mono); font-size: 0.75rem; color: var(--green); background: var(--green-bg); padding: 4px 7px; border-radius: 5px; }}
 
+    .diff-pre {{
+      background: #09090b; color: #d4d4d8; border-radius: 8px; padding: 12px 14px;
+      font-family: var(--mono); font-size: 0.73rem; line-height: 1.5;
+      overflow-x: auto; max-height: 290px; overflow-y: auto; margin: 8px 0 0;
+      border: 1px solid #27272a;
+    }}
+    .diff-ln-add {{ color: #34d399; background: rgba(16,185,129,0.12); display: block; }}
+    .diff-ln-del {{ color: #f87171; background: rgba(239,68,68,0.12); display: block; }}
+    .diff-ln-hdr {{ color: #60a5fa; display: block; }}
+
+    .iter-card {{
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      background: var(--bg); cursor: pointer; transition: border-color 0.12s;
+    }}
+    .iter-card:hover {{ border-color: var(--ink-3); }}
+    .iter-card.selected {{ border-color: var(--ink); background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }}
+
     .tbl-wrap {{ overflow-x: auto; }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.84rem; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.83rem; }}
     th {{
       text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-strong);
-      font-family: var(--mono); font-size: 0.71rem; text-transform: uppercase;
+      font-family: var(--mono); font-size: 0.70rem; text-transform: uppercase;
       letter-spacing: 0.04em; color: var(--ink-3); white-space: nowrap;
     }}
     th.num, td.num {{ text-align: right; font-family: var(--mono); white-space: nowrap; }}
-    td {{ padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }}
+    td {{ padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }}
     tr:last-child td {{ border-bottom: none; }}
     tr.highlight-row {{ background: #f0fdf4; }}
 
@@ -245,22 +264,20 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     @media (max-width: 920px) {{ .two-col {{ grid-template-columns: 1fr; }} }}
     .three-col {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }}
     @media (max-width: 920px) {{ .three-col {{ grid-template-columns: 1fr; }} }}
+    .four-col {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }}
+    @media (max-width: 920px) {{ .four-col {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 
-    .arch-box {{
-      background: #09090b; color: #e4e4e7; border-radius: 10px; padding: 16px;
-      overflow-x: auto; border: 1px solid #27272a;
-    }}
+    .arch-box {{ background: #09090b; color: #e4e4e7; border-radius: 10px; padding: 16px; overflow-x: auto; border: 1px solid #27272a; }}
     .code-block {{
       background: #09090b; color: #e4e4e7; border-radius: 9px; padding: 14px 16px;
-      font-family: var(--mono); font-size: 0.78rem; line-height: 1.65;
+      font-family: var(--mono); font-size: 0.77rem; line-height: 1.62;
       overflow-x: auto; margin: 0; border: 1px solid #27272a;
     }}
     .score-bar-track {{
-      width: 68px; height: 7px; border-radius: 999px; background: var(--surface-2);
+      width: 64px; height: 7px; border-radius: 999px; background: var(--surface-2);
       display: inline-block; vertical-align: middle; overflow: hidden; margin-right: 6px;
     }}
     .score-bar-fill {{ height: 100%; border-radius: 999px; background: var(--green); }}
-
     .wire-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }}
     @media (max-width: 800px) {{ .wire-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
     .wire-cell {{ border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; background: var(--bg); }}
@@ -268,15 +285,13 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     .wire-name {{ font-family: var(--mono); font-size: 0.84rem; font-weight: 700; margin-top: 3px; }}
     .wire-desc {{ font-size: 0.75rem; color: var(--ink-3); margin-top: 2px; }}
 
+    details summary {{ cursor: pointer; font-family: var(--mono); font-size: 0.78rem; color: var(--blue); user-select: none; }}
     .disclaimer-bar {{
       margin-top: 12px; padding: 10px 14px; border-radius: 8px;
       background: var(--surface-2); border: 1px solid var(--border);
       font-size: 0.76rem; color: var(--ink-3); line-height: 1.5;
     }}
-    footer {{
-      border-top: 1px solid var(--border); padding: 20px 0 36px;
-      color: var(--ink-3); font-size: 0.79rem;
-    }}
+    footer {{ border-top: 1px solid var(--border); padding: 20px 0 36px; color: var(--ink-3); font-size: 0.79rem; }}
   </style>
 </head>
 <body>
@@ -289,6 +304,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       </a>
       <nav class="nav" id="main-nav"></nav>
       <div class="top-right">
+        <a class="btn-outline" id="link-report" target="_blank" rel="noopener">REPORT.md ↗</a>
         <a class="btn-outline" id="link-github" target="_blank" rel="noopener">GitHub ↗</a>
         <a class="btn-outline" id="link-silicothon" target="_blank" rel="noopener">Silicothon ↗</a>
         <button class="btn-outline" id="lang-toggle" onclick="toggleLang()">EN</button>
@@ -318,6 +334,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
 
   <main class="wrap">
     <section id="sec-overview" class="section active"></section>
+    <section id="sec-evolution" class="section"></section>
     <section id="sec-latency" class="section"></section>
     <section id="sec-live" class="section"></section>
     <section id="sec-silicon" class="section"></section>
@@ -340,40 +357,31 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     let ACTIVE_TAB = "overview";
     let SELECTED_BOARD = "alveo_ul3524_hft";
     let SELECTED_LIVE_IDX = 0;
+    let SELECTED_ITER_IDX = -1; // -1 -> auto-select best iteration
 
     // Interactive 350ns Race-to-Cancel Simulator state (defaults to CPU 25 us vs Ref UL3524 17 ns contrast!)
     let RACE_COMPUTE_NS = 25000;
     let RACE_LINK_1WAY_NS = 120;
     let RACE_TARGET_NAME = "Standard CPU";
-    let RACE_ANIM_T = 380;   // current nanosecond cursor [0..400] for visual playback
+    let RACE_ANIM_T = 380;
     let RACE_TIMER = null;
 
     const I18N = {{
       zh: {{
         nav: [
           ["overview", "总览与交互演示"],
+          ["evolution", "Autopilot 进化轨迹"],
           ["latency", "延迟 × 收益曲线"],
-          ["live", "实盘 Crypto 影子交易"],
-          ["silicon", "冻结硬件与硬风控"],
-          ["autopilot", "快速上手与工具链"]
+          ["live", "15 分钟实盘影子交易"],
+          ["silicon", "Vivado Post-PnR 与硬风控"],
+          ["autopilot", "快速上手与报告"]
         ],
-        kicker: "AI AGENT × FPGA 协同进化 · VERILATOR 周期精确仿真 × 实时 BINANCE 审计",
+        kicker: "AI AGENT × FPGA 协同进化 · REAL VIVADO POST-PNR × 15 分钟 BINANCE 实流审计",
         title: "TickForge：高频交易策略 × FPGA 芯片协同引擎",
         thesis: "「预测决定信号的寿命，芯片决定你能否赶在截止前行动。」",
-        desc: "所有策略核必须运行在 SHA-256 锁定外壳与 6 重不可篡改硬件硬风控之后，经 Verilator 100% 逐比特零抖动验证，再把精确物理延迟 T2T_ns 注入价格-时间优先撮合回测与实时 Binance/OKX 影子交易。",
-        provPills: [
-          ["green", "Verilator 周期精确 · 0 抖动"],
-          ["amber", "Target Clock Est. · 就绪 Vivado OOC"],
-          ["blue", "实时 Binance 逐笔审计 · 独立零私有依赖"]
-        ],
-        kpis: [
-          ["UL3524 逻辑延迟", "3.10 ns", "2 周期 · 0 ns 抖动 · 0 DSP · 644.5 MHz"],
-          ["Alveo U50 逻辑延迟", "8.00 ns", "2 周期 · 较 Seed v0 提速 2.0×"],
-          ["Verilator 硬件签核", "100% PASS", "逐比特等价 · 反压 · 软复位 · Kill-Switch"],
-          ["真实 Binance 实盘审计", "2,000 ticks", "BTCUSDT & ETHUSDT 实流 100% 逐比特对齐"]
-        ],
+        desc: "所有策略核运行在 SHA-256 锁定外壳与 6 重不可篡改硬件硬风控之后，经 Verilator 100% 逐比特零抖动验证与商业 Vivado Post-PnR 真实布局布线时序签核，再把物理延迟 T2T_ns 注入价格-时间优先撮合引擎与实时 Binance 影子交易。",
         raceTitle: "交互演示：350 ns 毒流扫单「撤单竞态 (Race-to-Cancel)」模拟器",
-        raceSub: "拖动延迟滑块或切换执行载体，直观观察：在知情毒流扫单前 350 ns 出现盘口失衡前兆时，为什么 3.1 ns FPGA 能全身而退赚取点差，而 1.5 µs C++ 与 25 µs CPU 会被正面击穿。",
+        raceSub: "拖动延迟滑块或切换执行载体，直观观察：在知情毒流扫单前 350 ns 出现盘口失衡前兆时，为什么低延迟 FPGA 能提前撤单全身而退，而软件栈会被正面击穿。",
         racePlay: "▶ 慢动作回放 (350 ns)",
         raceCustom: "自定义延迟:",
         raceWon: "撤单获胜 · 躲过毒流扫单",
@@ -385,25 +393,25 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         raceAhead: "提前",
         raceLate: "迟到",
         boardLabel: "目标 FPGA 板卡：",
-        stratTitle: "Co-Design 策略 × 硬件演进对比（Synthetic Microstructure 严格三分验证）",
-        stratSub: "对比 Seed 基线 (ofi_mm_v0, 4 周期) 与协同进化版 (ofi_mm_v1_fast, 2 周期零 DSP 自适应点差)，展示 Train / Val / Sealed Held-Out 样本外表现与防过拟合诊断。",
-        tblHeaders: ["策略与语言", "T2T P99.9", "抖动", "Val 净收益 (Sharpe)", "Held-Out 净收益 (Sharpe)", "撤单胜率", "Val 最大回撤", "硬件与过拟合审计", "综合分"],
-        diffTitle: "从 Seed v0 → Evolved v1 的关键协同进化 Diff（硬件微架构 × 盘口策略）",
-        diffSub: "展示为何仅把策略与 RTL 联合迭代一轮，就能让 UL3524 样本外 Held-Out 收益从 -217.8 翻正至 +280.4 ticks、最大回撤下降 81.8%。",
-        diffs: [
-          ["1. RTL 流水线压缩与零 DSP 化", "- 3 级策略流水线 + 1 级风控 = 4 周期 (含乘法器)", "+ 单周期融合数据通路 + 1 级风控 = 2 周期 (0 DSP, 提速 2.0×)"],
-          ["2. 瞬时毒流前兆检测 + 冷却状态机", "- 仅依赖滞后 OFI EMA，突发 4:1 盘口失衡易漏检", "+ 移位式 4:1 L1 深度比 + 瞬时 OFI 双触发 + 3 拍冷却防二次扫单"],
-          ["3. 片上波动率自适应点差与库存偏斜", "- 固定点差 1 tick + 偏弱库存惩罚 (回撤 960 ticks)", "+ 硬件 Volatility EMA 动态扩点差 + 陡峭移位库存回归 (回撤 175 ticks)"]
-        ],
+        stratTitle: "Co-Design 策略 × 硬件矩阵（Verilator 逐比特验证 + 严格 Train / Val / Sealed Held-Out）",
+        stratSub: "涵盖初始 Seed (ofi_mm_v0)、手工进化版 (ofi_mm_v1_fast) 以及由 Codex AI Agent 自主多轮优化产出的硬件策略，并自动融合实机 Vivado Post-PnR Fmax 收据。",
+        tblHeaders: ["策略与语言", "T2T P99.9", "Post-PnR Fmax", "Val 净收益 (Sharpe)", "Held-Out 净收益 (Sharpe)", "撤单胜率", "Val 最大回撤", "审计状态", "综合分"],
+        evoTitle: "真实 AI Coding Agent 多轮 Co-Design Autopilot 进化轨迹",
+        evoSub: "展示前沿 Coding Agent 从 Seed 基线出发，在严禁窥视 Sealed Held-Out 的条件下，每轮自主读取硬件周期与 Val 诊断、重构 SystemVerilog RTL 与定点模型、通过 Verilator 逐比特门禁并持续提升综合得分的完整可审计记录。",
+        evoDiffTitle: "选中轮次的系统级 RTL Diff 与 Agent 假设",
+        evoNoData: "当前尚未发现 Autopilot 轨迹文件（data/autopilot_campaigns/*/trajectory.json）。",
         archTitle: "端到端 Strategy × Silicon 协同进化闭环",
-        archSub: "复刻「预测模型 × 执行硬件协同设计」范式，独立可运行且支持可选无缝接入 Silicothon / HWForge 商业 EDA。",
+        archSub: "复刻「预测模型 × 执行硬件协同设计」范式，零私有依赖独立运行并可选无缝接入 Silicothon / HWForge 商业 EDA。",
         latTitle: "同策略物理延迟敏感度曲线（FPGA 纳秒级 vs Kernel-Bypass C++ vs 标准 CPU）",
         latSub: "锁定完全相同的策略代码，仅改变计算延迟代入撮合引擎。知情毒流窗口为 350 ns：FPGA 提前撤单抢占队首，软件栈则因延迟超窗承受巨额逆向选择亏损。",
         latHeaders: ["执行目标", "计算延迟", "总反应", "Sharpe", "撤单胜率", "毒流占比"],
-        liveTitle: "真实公网 Binance WebSocket 录制 + 影子做市 + Post-Session Verilator RTL 审计",
-        liveSub: "直连 Binance 公开逐笔流，按单调硬件线速时间戳执行 Post-Only 影子做市，会话结束后立即将同一份真实行情二进制流送入 Verilator 验证 100% 硬件逐比特等价。",
-        liveKpis: ["实时逐笔与速率", "影子委托与硬风控", "会话后 Verilator 硬件审计"],
+        liveTitle: "活跃时段 15 分钟真实 Binance WebSocket 影子交易 + Post-Session Verilator RTL 审计",
+        liveSub: "直连公网 Binance 实时行情流，逐拍打单调硬件线速时间戳，以 Post-Only 规则进行实时影子做市并记录完整 MTM 净值与库存轨迹，结束后将真实行情流送入 Verilator 验证 100% 硬件逐比特等价。",
+        liveKpis: ["实时逐笔与时长", "影子成交与交易量", "实时 MTM 净盈亏 (USD)", "会话后 Verilator RTL 审计"],
         liveHeaders: ["方向", "成交价 (USD)", "数量 (Base)", "流动性角色", "当前库存", "实时 MTM 盈亏 (USD)"],
+        pnrTitle: "真实商业 AMD Vivado 2022.2 Full OOC Post-PnR 时序、面积与功耗签核收据",
+        pnrSub: "在真实 Linux EDA 宿主机（U50_server，Vivado 2022.2）执行完整 synth_design → opt_design → place_design → route_design 布局布线，提取真实路由后 Kernel Fmax、WNS/WHS、LUT/FF/DSP 与片上功耗。",
+        pnrHeaders: ["构建实例", "策略", "目标硅片", "目标周期", "路由后 WNS / WHS", "Post-PnR Fmax", "物理 T2T (ns)", "LUT / FF / DSP", "功耗 (W)", "签核"],
         silTitle: "SHA-256 冻结外壳、256-bit 统一二值协议与 6 重不可篡改硬件硬风控",
         silSub: "坚持「人类锁死硬风控边界，Agent 专注策略与微架构进化」：hard_risk_guard.sv 串联在策略核下游且受 SHA-256 锁死，Agent 绝对无法修改或绕过。",
         silWireTitle: "256-bit 单拍线速协议（TickMsg / OrderMsg，32 字节小端逐比特对齐）",
@@ -417,39 +425,29 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           ["纳秒时间戳窗口限频", "__RATE__ 单 / __WIN__ ns"],
           ["双边做市自成交拦截 (QUOTE_BOTH)", "强制 bid_px < ask_px"]
         ],
-        apTitle: "独立开箱即跑 CLI、示例脚本与 Silicothon (hwforge) 可选深度集成",
-        apSub: "核心流程零私有依赖（GitHub Actions CI 实测 15/15 全通）；本机安装 Silicothon / hwforge 后自动解锁完整 Vivado/Vitis Post-PnR 与多 Agent 评测底座。",
-        apCmdTitle: "3 分钟本地上手命令（独立克隆即可运行）",
-        apBoardTitle: "内置目标 FPGA 硅片 Profile（支持免板卡 OOC / Post-PnR）",
+        apTitle: "独立开箱即跑 CLI、完整技术报告与 Silicothon 双项目矩阵",
+        apSub: "核心零私有依赖，任何机器 clone 后一键 uv sync && pytest 跑通全部真实 Verilator 与 WS 测试；详见仓库完整 REPORT.md 与 docs/VIVADO_PNR_REPORT.md。",
+        apCmdTitle: "3 分钟本地上手命令",
+        apBoardTitle: "内置目标 FPGA 硅片 Profile",
         apBoardHeaders: ["板卡名称", "硅片型号", "目标主频", "单向 PHY"],
-        footerLeft: "TickForge · 开源研究与硬件验证原型 · 与 Silicothon (hwforge) 形成底座×垂直旗舰矩阵",
-        disclaimer: "研究与仿真免责声明：本项目为 AI Agent × FPGA 高频交易协同设计开源研究原型，绝不构成任何投资或交易建议。标注 Target Clock Est. 的纳秒数基于 Verilator 真实周期数除以目标主频得出，完整物理签核需在目标器件运行 Vivado/Vitis Post-PnR；影子交易仅只读接入公开行情，不向任何交易所发送实盘委托。详见仓库 DISCLAIMER.md。"
+        footerLeft: "TickForge · 开源科研与 FPGA 硬件验证原型 · 姊妹基础设施项目：Silicothon (hwforge)",
+        disclaimer: "研究与仿真免责声明：本项目为 AI Agent × FPGA 高频交易协同设计开源研究原型，绝不构成任何投资或交易建议。标注 Vivado Post-PnR 的数据来自 AMD Vivado 2022.2 真实布局布线报告；影子交易仅只读接入 Binance 公开行情，不向任何交易所发送实盘委托。详见仓库 DISCLAIMER.md。"
       }},
       en: {{
         nav: [
-          ["overview", "Overview & Live Demo"],
+          ["overview", "Overview & Demo"],
+          ["evolution", "Autopilot Evolution"],
           ["latency", "Latency × Alpha"],
-          ["live", "Live Crypto Shadow"],
-          ["silicon", "Frozen Silicon & Risk"],
-          ["autopilot", "Quickstart & CLI"]
+          ["live", "15m Live Crypto Shadow"],
+          ["silicon", "Vivado Post-PnR & Risk"],
+          ["autopilot", "Quickstart & Report"]
         ],
-        kicker: "AI AGENT × FPGA CO-DESIGN · VERILATOR CYCLE-ACCURATE SIM × LIVE BINANCE AUDIT",
+        kicker: "AI AGENT × FPGA CO-DESIGN · REAL VIVADO POST-PNR × 15-MIN LIVE BINANCE AUDIT",
         title: "TickForge: Strategy × Silicon HFT Co-Design Engine",
         thesis: "“Prediction sets the deadline; silicon decides whether you make it.”",
-        desc: "Every candidate executes behind a SHA-256 locked AXI-Stream shell & immutable 6-gate hardware risk guard, passes 100% bit-exact zero-jitter Verilator verification, and feeds its physical T2T_ns into latency-aware queue matching and live Binance/OKX shadow trading.",
-        provPills: [
-          ["green", "Verilator Cycle-Accurate · 0 Jitter"],
-          ["amber", "Target Clock Est. · Vivado OOC Ready"],
-          ["blue", "Live Binance Audited · Zero Private Deps"]
-        ],
-        kpis: [
-          ["UL3524 Logic T2T", "3.10 ns", "2 cycles · 0 ns jitter · 0 DSP · 644.5 MHz"],
-          ["Alveo U50 Logic T2T", "8.00 ns", "2 cycles · 2.0× faster than v0 seed"],
-          ["Verilator Hardware Sign-Off", "100% PASS", "Bit-Exact · Backpressure · Reset · Kill-Switch"],
-          ["Real Binance Wire Audit", "2,000 ticks", "BTCUSDT & ETHUSDT 100% bit-exact RTL"]
-        ],
+        desc: "Every candidate executes behind a SHA-256 locked AXI-Stream shell & immutable 6-gate hardware risk guard, passes 100% bit-exact zero-jitter Verilator verification and real AMD Vivado Post-PnR routing sign-off, and injects physical T2T_ns into queue matching and live Binance shadow trading.",
         raceTitle: "Interactive Demo: 350 ns Informed Toxic-Sweep “Race-to-Cancel” Simulator",
-        raceSub: "Drag the latency slider or pick a target stack to see why a 3.1 ns FPGA pulls its quote 333 ns BEFORE a toxic sweep strikes, whereas 1.5 µs C++ and 25 µs CPU arrive too late and suffer adverse selection.",
+        raceSub: "Drag the latency slider or pick a stack to see why low-latency FPGA cancels BEFORE a 350 ns toxic sweep arrives, while software stacks get swept on stale resting quotes.",
         racePlay: "▶ Replay Sweep (350 ns)",
         raceCustom: "Custom Compute Latency:",
         raceWon: "CANCEL WON · AVOIDED TOXIC SWEEP",
@@ -461,25 +459,25 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         raceAhead: "ahead",
         raceLate: "too late",
         boardLabel: "Target FPGA Board:",
-        stratTitle: "Co-Design Strategy × Silicon Progression (Synthetic Microstructure 3-Way Split)",
-        stratSub: "Compares Seed baseline (ofi_mm_v0, 4-cycle) vs Co-Designed Evolved v1 (ofi_mm_v1_fast, 2-cycle zero-DSP volatility-adaptive) across Train / Val / Sealed Held-Out splits.",
-        tblHeaders: ["Strategy & HDL", "T2T P99.9", "Jitter", "Val PnL (Sharpe)", "Held-Out PnL (Sharpe)", "Cancel Win", "Val MaxDD", "Hardware & Overfit Audit", "Score"],
-        diffTitle: "Seed v0 → Evolved v1 Co-Design Diff (RTL Microarchitecture × Microstructure Alpha)",
-        diffSub: "How a single co-design iteration flips UL3524 Sealed Held-Out PnL from -217.8 to +280.4 ticks while cutting Max Drawdown by 81.8% and halving hardware latency.",
-        diffs: [
-          ["1. Pipeline Compression & Zero-DSP Datapath", "- 3-stage strategy + 1 guard = 4 cycles (DSP multiply)", "+ 1-cycle fused datapath + 1 guard = 2 cycles (0 DSP, 2.0× faster)"],
-          ["2. Instantaneous Toxic Precursor + Cooldown FSM", "- Lagged OFI EMA misses abrupt 4:1 L1 book sweeps", "+ Shift-only 4:1 depth ratio + inst OFI dual trigger + 3-tick cooldown"],
-          ["3. On-Chip Volatility Spread & Inventory Skew", "- Fixed 1-tick half-spread + timid inv shift=4 (960 DD)", "+ Hardware Volatility EMA spread widening + sharp shift=2 skew (175 DD)"]
-        ],
+        stratTitle: "Co-Design Strategy × Silicon Matrix (Verilator Bit-Exact + Strict 3-Way Split)",
+        stratSub: "Compares Seed baseline (ofi_mm_v0), hand-optimized v1 (ofi_mm_v1_fast), and Codex AI Agent autonomously co-designed RTL strategies, enriched with real Vivado Post-PnR Fmax receipts.",
+        tblHeaders: ["Strategy & HDL", "T2T P99.9", "Post-PnR Fmax", "Val PnL (Sharpe)", "Held-Out PnL (Sharpe)", "Cancel Win", "Val MaxDD", "Audit", "Score"],
+        evoTitle: "Real Multi-Iteration AI Coding Agent Co-Design Autopilot Trajectory",
+        evoSub: "Auditable record of a frontier Coding Agent starting from Seed v0 (never seeing Sealed Held-Out), reading hardware cycle & Val diagnostics, refactoring SystemVerilog RTL & fixed-point Golden, and climbing through real Verilator bit-exact gates.",
+        evoDiffTitle: "Selected Iteration SystemVerilog RTL Diff & Agent Hypothesis",
+        evoNoData: "No Autopilot campaign trajectory found in data/autopilot_campaigns/*/trajectory.json.",
         archTitle: "End-to-End Strategy × Silicon Co-Design Loop",
-        archSub: "Couples physical tick-to-trade nanoseconds directly into matching-engine race-to-cancel economics; standalone out of the box with optional Silicothon/HWForge commercial EDA integration.",
+        archSub: "Couples physical tick-to-trade nanoseconds directly into matching-engine race-to-cancel economics; standalone out of the box with optional Silicothon/HWForge commercial EDA.",
         latTitle: "Latency Sensitivity Curve (Same Strategy: FPGA ns vs Kernel-Bypass C++ vs Standard CPU)",
         latSub: "Holding strategy logic identical while sweeping execution latency against a 350 ns informed toxic-sweep window: FPGA cancels in time and captures queue priority while CPU suffers severe adverse selection.",
         latHeaders: ["Execution Target", "Compute", "Reaction", "Sharpe", "Cancel Win", "Toxic %"],
-        liveTitle: "Real Public Binance WebSocket Capture + Shadow Paper Trading + Verilator RTL Audit",
-        liveSub: "Streams live Binance ticks with monotonic hardware wire timestamps, executes real-time Post-Only shadow matching, then replays the exact binary session through Verilator to prove 100% bit-exactness.",
-        liveKpis: ["Live Ticks & Wire Rate", "Shadow Orders & HardRisk", "Post-Session Verilator Audit"],
+        liveTitle: "15-Minute Active-Session Live Binance WebSocket Shadow Trading + Verilator RTL Audit",
+        liveSub: "Streams live public Binance ticks with monotonic hardware wire timestamps, executes real-time Post-Only shadow market-making with full MTM PnL & inventory tracking, and proves 100% Verilator RTL bit-exactness post-session.",
+        liveKpis: ["Live Ticks & Duration", "Shadow Fills & Volume", "Live MTM Net PnL (USD)", "Post-Session Verilator Audit"],
         liveHeaders: ["Side", "Price (USD)", "Qty (Base)", "Liquidity", "Inventory", "Live MTM PnL (USD)"],
+        pnrTitle: "Real Commercial AMD Vivado 2022.2 Full OOC Post-PnR Timing, Area & Power Sign-Off Receipts",
+        pnrSub: "Executed full synth_design → opt_design → place_design → route_design on Linux EDA host (U50_server, Vivado 2022.2) extracting routed Kernel Fmax, WNS/WHS, LUT/FF/DSP, and on-chip power.",
+        pnrHeaders: ["Build ID", "Strategy", "Silicon Part", "Target Period", "Routed WNS / WHS", "Post-PnR Fmax", "Physical T2T", "LUT / FF / DSP", "Power", "Sign-Off"],
         silTitle: "SHA-256 Frozen Shell, 256-bit Unified Wire Protocol & 6 Immutable Hardware Risk Gates",
         silSub: "Enforces human risk sovereignty: hard_risk_guard.sv sits downstream of agent strategy_core under cryptographic SHA-256 lock and cannot be bypassed.",
         silWireTitle: "256-bit Single-Beat Wire Protocol (TickMsg / OrderMsg, 32-Byte Little-Endian)",
@@ -493,17 +491,21 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           ["Timestamp-Windowed Order Rate Limit", "__RATE__ orders / __WIN__ ns"],
           ["Two-Sided Self-Cross Prevention (QUOTE_BOTH)", "Enforced (bid_px < ask_px)"]
         ],
-        apTitle: "Standalone Quickstart CLI, Examples & Optional Silicothon (hwforge) Integration",
-        apSub: "100% standalone with zero private dependencies (GitHub Actions CI verifies real Verilator + 15 tests on every push); optionally integrates with Silicothon/hwforge for Vivado/Vitis Post-PnR.",
-        apCmdTitle: "3-Minute Quickstart Commands (Standalone Clone & Run)",
-        apBoardTitle: "Target FPGA Silicon Profiles (Boardless OOC / Post-PnR Ready)",
+        apTitle: "Standalone Quickstart CLI, Full Engineering Report & Silicothon Matrix",
+        apSub: "100% standalone with zero private dependencies; see REPORT.md and docs/VIVADO_PNR_REPORT.md for full receipts and methodology.",
+        apCmdTitle: "3-Minute Quickstart Commands",
+        apBoardTitle: "Target FPGA Silicon Profiles",
         apBoardHeaders: ["Board", "Silicon Part", "Target Clock", "PHY 1-Way"],
-        footerLeft: "TickForge · Open-Source Research & Hardware Verification Prototype · Paired with Silicothon (hwforge)",
-        disclaimer: "Research & Simulation Disclaimer: TickForge is an open-source research and hardware verification prototype, NOT financial advice. Latencies marked Target Clock Est. derive from Verilator cycle counts divided by target board frequency; full silicon sign-off requires Vivado/Vitis Post-PnR timing closure. Shadow trading is read-only against public WebSockets and submits zero real exchange orders. See DISCLAIMER.md."
+        footerLeft: "TickForge · Open-Source Research & FPGA Verification Prototype · Sister Infra: Silicothon (hwforge)",
+        disclaimer: "Research & Simulation Disclaimer: TickForge is an open-source research and hardware verification prototype, NOT financial advice. Receipts labeled Vivado Post-PnR come from real AMD Vivado 2022.2 routed place-and-route runs; shadow trading is read-only against public Binance WebSockets and submits zero real orders. See DISCLAIMER.md."
       }}
     }};
 
     function t(k) {{ return I18N[LANG][k]; }}
+
+    function escHtml(s) {{
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }}
 
     function toggleLang() {{
       LANG = LANG === "zh" ? "en" : "zh";
@@ -580,19 +582,16 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       const host = document.getElementById("race-widget-host");
       if (!host) return;
       const sweepT = 350;
-      const fpgaReaction = 17; // 3.1 ns + 2*7 ns
+      const fpgaReaction = 17;
       const selReaction = Math.round(RACE_COMPUTE_NS + 2 * RACE_LINK_1WAY_NS);
       const won = selReaction < sweepT;
       const margin = Math.abs(sweepT - selReaction);
       const measured = lookupMeasuredSweepPnl(RACE_COMPUTE_NS);
-
-      // Map ns [0..400] -> SVG x [190..1040]
       const xOf = ns => 190 + Math.min(400, Math.max(0, ns)) / 400 * 850;
       const sweepX = xOf(sweepT);
       const curX = xOf(RACE_ANIM_T);
       const fpgaX = xOf(Math.min(RACE_ANIM_T, fpgaReaction));
-      const selDisplayNs = Math.min(395, selReaction);
-      const selX = xOf(Math.min(RACE_ANIM_T, selDisplayNs));
+      const selX = xOf(Math.min(RACE_ANIM_T, Math.min(395, selReaction)));
       const selColor = won ? "#10b981" : "#ef4444";
       const logSlider = Math.min(4.4, Math.max(0.49, Math.log10(Math.max(3.1, RACE_COMPUTE_NS))));
 
@@ -600,10 +599,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         <div class="race-panel">
           <div class="race-controls">
             <div class="seg-group" style="background:#18181b;border-color:#27272a;">
-              <button class="seg-btn ${{RACE_TARGET_NAME.includes('UL3524') ? 'active' : ''}}" style="${{RACE_TARGET_NAME.includes('UL3524') ? 'background:#059669;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('UL3524 FPGA', 3.1, 7)">UL3524 · 3.1 ns</button>
-              <button class="seg-btn ${{RACE_TARGET_NAME.includes('U50') ? 'active' : ''}}" style="${{RACE_TARGET_NAME.includes('U50') ? 'background:#2563eb;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Alveo U50 FPGA', 8.0, 140)">U50 · 8.0 ns</button>
-              <button class="seg-btn ${{RACE_TARGET_NAME.includes('C++') ? 'active' : ''}}" style="${{RACE_TARGET_NAME.includes('C++') ? 'background:#d97706;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Kernel-Bypass C++', 1500, 120)">C++ · 1.5 µs</button>
-              <button class="seg-btn ${{RACE_TARGET_NAME.includes('CPU') ? 'active' : ''}}" style="${{RACE_TARGET_NAME.includes('CPU') ? 'background:#dc2626;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Standard CPU', 25000, 120)">CPU · 25 µs</button>
+              <button class="seg-btn" style="${{RACE_TARGET_NAME.includes('UL3524') ? 'background:#059669;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('UL3524 FPGA', 3.1, 7)">UL3524 · 3.1 ns</button>
+              <button class="seg-btn" style="${{RACE_TARGET_NAME.includes('U50') ? 'background:#2563eb;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Alveo U50 FPGA', 8.0, 140)">U50 · 8.0 ns</button>
+              <button class="seg-btn" style="${{RACE_TARGET_NAME.includes('C++') ? 'background:#d97706;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Kernel-Bypass C++', 1500, 120)">C++ · 1.5 µs</button>
+              <button class="seg-btn" style="${{RACE_TARGET_NAME.includes('CPU') ? 'background:#dc2626;color:#fff;' : 'color:#a1a1aa;'}}" onclick="setRacePreset('Standard CPU', 25000, 120)">CPU · 25 µs</button>
             </div>
             <div class="race-slider-wrap">
               <span>${{t("raceCustom")}}</span>
@@ -614,23 +613,16 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           </div>
 
           <svg viewBox="0 0 1080 154" style="width:100%;height:auto;display:block;">
-            <!-- Time axis -->
             <line x1="190" y1="24" x2="1040" y2="24" stroke="#27272a" stroke-width="1"/>
             <text x="190" y="15" fill="#a1a1aa" font-family="monospace" font-size="10">t = 0 ns (4:1 OFI Precursor)</text>
             <line x1="${{sweepX.toFixed(1)}}" y1="20" x2="${{sweepX.toFixed(1)}}" y2="142" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,3"/>
             <text x="${{(sweepX - 6).toFixed(1)}}" y="15" text-anchor="end" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="700">t = 350 ns · TOXIC SWEEP HITS BOOK (-6 ticks)</text>
-
-            <!-- Playhead -->
             <line x1="${{curX.toFixed(1)}}" y1="24" x2="${{curX.toFixed(1)}}" y2="140" stroke="#60a5fa" stroke-width="1" opacity="0.5"/>
-
-            <!-- Lane 1: Reference UL3524 FPGA -->
             <text x="176" y="61" text-anchor="end" fill="#34d399" font-family="monospace" font-size="11" font-weight="700">Ref: UL3524 (17 ns)</text>
             <rect x="190" y="48" width="850" height="18" rx="4" fill="#18181b" stroke="#27272a"/>
             <rect x="190" y="48" width="${{Math.max(8, fpgaX - 190).toFixed(1)}}" height="18" rx="4" fill="#059669"/>
             <circle cx="${{fpgaX.toFixed(1)}}" cy="57" r="5" fill="#34d399"/>
             <text x="${{(fpgaX + 10).toFixed(1)}}" y="61" fill="#34d399" font-family="monospace" font-size="10.5" font-weight="700">CANCEL_ALL @ 17 ns ✓ (333 ns margin)</text>
-
-            <!-- Lane 2: Selected Execution Target -->
             <text x="176" y="109" text-anchor="end" fill="#e4e4e7" font-family="monospace" font-size="11" font-weight="700">${{RACE_TARGET_NAME}}</text>
             <rect x="190" y="96" width="850" height="18" rx="4" fill="#18181b" stroke="#27272a"/>
             <rect x="190" y="96" width="${{Math.max(8, selX - 190).toFixed(1)}}" height="18" rx="4" fill="${{selColor}}" opacity="0.9"/>
@@ -641,22 +633,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           </svg>
 
           <div class="race-stats">
-            <div class="race-stat">
-              <div class="race-stat-k">${{t("raceColTarget")}}</div>
-              <div class="race-stat-v" style="color:#fff;">${{RACE_TARGET_NAME}}</div>
-            </div>
-            <div class="race-stat">
-              <div class="race-stat-k">${{t("raceColReaction")}}</div>
-              <div class="race-stat-v" style="color:${{selColor}};">${{selReaction < 1000 ? selReaction + ' ns' : (selReaction/1000).toFixed(2) + ' µs'}}</div>
-            </div>
-            <div class="race-stat">
-              <div class="race-stat-k">${{t("raceColMargin")}}</div>
-              <div class="race-stat-v" style="color:${{selColor}};">${{won ? t("raceAhead") : t("raceLate")}} ${{margin < 1000 ? margin + ' ns' : (margin/1000).toFixed(2) + ' µs'}}</div>
-            </div>
-            <div class="race-stat">
-              <div class="race-stat-k">${{t("raceColOutcome")}}</div>
-              <div class="race-stat-v" style="color:${{selColor}};">${{won ? t("raceWon") : t("raceLost")}} (${{fmtSigned(measured.pnl)}} ticks)</div>
-            </div>
+            <div class="race-stat"><div class="race-stat-k">${{t("raceColTarget")}}</div><div class="race-stat-v" style="color:#fff;">${{RACE_TARGET_NAME}}</div></div>
+            <div class="race-stat"><div class="race-stat-k">${{t("raceColReaction")}}</div><div class="race-stat-v" style="color:${{selColor}};">${{selReaction < 1000 ? selReaction + ' ns' : (selReaction/1000).toFixed(2) + ' µs'}}</div></div>
+            <div class="race-stat"><div class="race-stat-k">${{t("raceColMargin")}}</div><div class="race-stat-v" style="color:${{selColor}};">${{won ? t("raceAhead") : t("raceLate")}} ${{margin < 1000 ? margin + ' ns' : (margin/1000).toFixed(2) + ' µs'}}</div></div>
+            <div class="race-stat"><div class="race-stat-k">${{t("raceColOutcome")}}</div><div class="race-stat-v" style="color:${{selColor}};">${{won ? t("raceWon") : t("raceLost")}} (${{fmtSigned(measured.pnl)}} ticks)</div></div>
           </div>
         </div>
       `;
@@ -671,20 +651,78 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     function renderHero() {{
       document.getElementById("link-github").href = DATA.project.github_url;
       document.getElementById("link-silicothon").href = DATA.project.silicothon_url;
+      document.getElementById("link-report").href = DATA.project.report_url || (DATA.project.github_url + "/blob/main/REPORT.md");
       document.getElementById("hero-kicker").textContent = t("kicker");
       document.getElementById("hero-title").textContent = t("title");
       document.getElementById("hero-thesis").textContent = t("thesis");
       document.getElementById("hero-desc").textContent = t("desc");
-      document.getElementById("hero-provenance").innerHTML = t("provPills").map(([cls, txt]) =>
+
+      // Compute dynamic real KPIs from DATA
+      const receipts = DATA.vivado_receipts || [];
+      const bestPnr = receipts.filter(r => r.timing_met).sort((a, b) => a.physical_t2t_ns - b.physical_t2t_ns)[0];
+      const liveList = DATA.live_sessions || [];
+      const totalLiveTicks = liveList.reduce((acc, s) => acc + (s.summary.ticks_processed || 0), 0);
+      const totalLiveFills = liveList.reduce((acc, s) => acc + (s.summary.maker_fills || 0) + (s.summary.taker_fills || 0), 0);
+      const camps = DATA.autopilot_campaigns || [];
+      const bestCamp = camps[0] && camps[0].best_entry;
+
+      const pills = [
+        ["green", bestPnr ? `Vivado 2022.2 Post-PnR Verified (${{receipts.length}} builds)` : "Verilator Cycle-Accurate · 0 Jitter"],
+        ["blue", `${{totalLiveTicks.toLocaleString()}} Real Binance Ticks · ${{totalLiveFills}} Shadow Fills`],
+        ["violet", camps.length ? `Codex Autopilot Verified (${{camps[0].total_iterations}} Iters)` : "Zero Private Deps"]
+      ];
+      document.getElementById("hero-provenance").innerHTML = pills.map(([cls, txt]) =>
         `<span class="pill ${{cls}}">${{txt}}</span>`
       ).join("");
-      document.getElementById("hero-kpis").innerHTML = t("kpis").map(([lbl, val, sub], idx) => `
+
+      const kpiCards = [
+        bestPnr
+          ? [
+              LANG === "zh" ? "实机 Vivado Post-PnR 物理延迟" : "Real Vivado Post-PnR Physical T2T",
+              `${{bestPnr.physical_t2t_ns.toFixed(2)}} ns`,
+              `${{bestPnr.latency_cycles}} cyc @ ${{bestPnr.fmax_mhz.toFixed(1)}} MHz (${{bestPnr.fpga_part}}, WNS +${{bestPnr.wns_ns.toFixed(3)}}ns)`,
+              "c-green"
+            ]
+          : [
+              LANG === "zh" ? "UL3524 目标逻辑延迟" : "UL3524 Target Logic T2T",
+              "3.10 ns",
+              "2 cycles · 0 ns jitter · 0 DSP · 644.5 MHz",
+              "c-green"
+            ],
+        bestCamp
+          ? [
+              LANG === "zh" ? "Codex Autopilot 最优综合分" : "Codex Autopilot Best Co-Design",
+              `${{bestCamp.composite_score.toFixed(1)}} / 100`,
+              `${{bestCamp.t2t_p999_ns.toFixed(2)}} ns (${{bestCamp.latency_cycles}} cyc) · Held-Out ${{fmtSigned(bestCamp.heldout_net_pnl_ticks)}} ticks`,
+              "c-violet"
+            ]
+          : [
+              LANG === "zh" ? "Alveo U50 逻辑延迟" : "Alveo U50 Logic T2T",
+              "8.00 ns",
+              "2 cycles · 2.0× faster than Seed v0",
+              "c-blue"
+            ],
+        [
+          LANG === "zh" ? "Verilator 硬件签核" : "Verilator Hardware Sign-Off",
+          "100% PASS",
+          LANG === "zh" ? "逐比特等价 · 反压 · 软复位 · Kill-Switch 全通" : "Bit-Exact · Backpressure · Soft-Reset · Kill-Switch",
+          "c-green"
+        ],
+        [
+          LANG === "zh" ? "15 分钟实盘 Binance 审计" : "15-Min Live Binance Shadow Audit",
+          `${{totalLiveTicks.toLocaleString()}} ticks`,
+          `${{totalLiveFills}} ${{LANG === "zh" ? "笔真实被动成交 · 100% Verilator 逐比特对齐" : "shadow fills · 100% Verilator bit-exact"}}`,
+          "c-blue"
+        ]
+      ];
+      document.getElementById("hero-kpis").innerHTML = kpiCards.map(([lbl, val, sub, cls]) => `
         <div class="kpi-card">
           <div class="kpi-label">${{lbl}}</div>
-          <div class="kpi-val ${{idx === 0 || idx === 2 ? 'c-green' : idx === 1 ? 'c-blue' : ''}}">${{val}}</div>
+          <div class="kpi-val ${{cls}}">${{val}}</div>
           <div class="kpi-sub">${{sub}}</div>
         </div>
       `).join("");
+
       document.getElementById("footer-left").textContent = t("footerLeft");
       document.getElementById("footer-right").textContent = "generated " + DATA.generated_at_utc + " · seed=" + DATA.project.dataset_seed;
       document.getElementById("footer-disclaimer").textContent = t("disclaimer");
@@ -715,12 +753,8 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       const archSvg = `
         <svg viewBox="0 0 1120 190" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a"/>
-            </marker>
-            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
-            </marker>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a"/></marker>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/></marker>
           </defs>
           <rect x="12" y="24" width="175" height="96" rx="8" fill="#18181b" stroke="#3f3f46"/>
           <text x="26" y="48" fill="#10b981" font-family="monospace" font-size="11" font-weight="700">MULTI-VENUE FEEDS</text>
@@ -735,7 +769,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           <text x="260" y="60" fill="#10b981" font-family="monospace" font-size="11" font-weight="700">strategy_core.sv</text>
           <text x="260" y="78" fill="#e4e4e7" font-family="monospace" font-size="10.5">Agent-Evolvable RTL/HLS</text>
           <text x="260" y="95" fill="#a1a1aa" font-family="monospace" font-size="10">LOB + OFI + Vol Spread</text>
-          <text x="260" y="111" fill="#34d399" font-family="monospace" font-size="10">1 cycle (0 DSP, 0 jitter)</text>
+          <text x="260" y="111" fill="#34d399" font-family="monospace" font-size="10">1-cycle fused (0 DSP)</text>
           <line x1="438" y1="81" x2="466" y2="81" stroke="#10b981" stroke-width="2" marker-end="url(#arr-g)"/>
           <rect x="472" y="40" width="184" height="82" rx="7" fill="#2a1215" stroke="#ef4444"/>
           <text x="484" y="60" fill="#f87171" font-family="monospace" font-size="11" font-weight="700">hard_risk_guard.sv</text>
@@ -744,10 +778,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
           <text x="484" y="111" fill="#fca5a5" font-family="monospace" font-size="10">1 cycle (Cannot Bypass)</text>
           <line x1="672" y1="72" x2="710" y2="72" stroke="#10b981" stroke-width="2" marker-end="url(#arr-g)"/>
           <rect x="716" y="24" width="180" height="96" rx="8" fill="#18181b" stroke="#3f3f46"/>
-          <text x="730" y="48" fill="#c084fc" font-family="monospace" font-size="11" font-weight="700">VERILATOR + HWFORGE</text>
+          <text x="730" y="48" fill="#c084fc" font-family="monospace" font-size="11" font-weight="700">VERILATOR + VIVADO</text>
           <text x="730" y="68" fill="#e4e4e7" font-family="monospace" font-size="10.5">• 100% Bit-Exact Audit</text>
           <text x="730" y="86" fill="#e4e4e7" font-family="monospace" font-size="10.5">• Exact Cycles &amp; Jitter</text>
-          <text x="730" y="104" fill="#a1a1aa" font-family="monospace" font-size="10.5">• Vivado OOC / Post-PnR</text>
+          <text x="730" y="104" fill="#34d399" font-family="monospace" font-size="10.5">• Routed Post-PnR Fmax</text>
           <line x1="896" y1="72" x2="932" y2="72" stroke="#10b981" stroke-width="2" marker-end="url(#arr-g)"/>
           <rect x="938" y="24" width="170" height="96" rx="8" fill="#18181b" stroke="#10b981"/>
           <text x="950" y="48" fill="#34d399" font-family="monospace" font-size="11" font-weight="700">EXCHANGE &amp; SHADOW</text>
@@ -785,7 +819,6 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
             <span class="pill">${{boardObj.fpga_part}}</span>
             <span class="pill">Clock: ${{boardObj.target_clock_mhz}} MHz</span>
             <span class="pill">MAC/PHY 1-way: ${{boardObj.estimated_mac_phy_oneway_ns}} ns</span>
-            <span class="pill amber">Provenance: Verilator Cycles × Target Clock</span>
           </div>
           <div class="tbl-wrap">
             <table>
@@ -808,18 +841,24 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
                   const val = sc.financial.val;
                   const ho = sc.financial.sealed_heldout || {{}};
                   const comp = sc.scores.composite_score;
+                  const pnr = r.vivado_post_pnr;
+                  const t2tDisp = pnr ? `${{pnr.physical_t2t_ns.toFixed(2)}} ns` : `${{sc.hardware.t2t_p999_ns.toFixed(2)}} ns`;
+                  const fmaxDisp = pnr
+                    ? `<span class="pill green">${{pnr.fmax_mhz.toFixed(1)}} MHz PnR</span>`
+                    : `<span class="pill">${{sc.hardware.effective_fmax_mhz.toFixed(0)}} MHz est.</span>`;
                   return `
                     <tr class="${{idx === 0 ? 'highlight-row' : ''}}">
                       <td style="min-width:210px;">
-                        <div class="mono" style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <div class="mono" style="font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                           <span>${{r.strategy_id}}</span>
                           <span class="pill">${{r.hdl_language}}</span>
                           ${{idx === 0 ? '<span class="pill green">BEST</span>' : ''}}
+                          ${{r.strategy_id.includes('autopilot') ? '<span class="pill violet">AI AGENT</span>' : ''}}
                         </div>
                         <div style="font-size:0.74rem;color:var(--ink-3);margin-top:2px;">${{r.strategy_name}}</div>
                       </td>
-                      <td class="num" style="font-weight:700;color:var(--green);">${{sc.hardware.t2t_p999_ns.toFixed(2)}} ns</td>
-                      <td class="num">${{sc.hardware.jitter_ns.toFixed(2)}} ns</td>
+                      <td class="num" style="font-weight:700;color:var(--green);">${{t2tDisp}}</td>
+                      <td class="num">${{fmaxDisp}}</td>
                       <td class="num ${{val.net_pnl_ticks >= 0 ? 'c-green' : 'c-red'}}" style="font-weight:600;">${{fmtSigned(val.net_pnl_ticks)}} <span style="color:var(--ink-3);font-weight:400;">(${{val.sharpe_ratio.toFixed(2)}})</span></td>
                       <td class="num ${{(ho.net_pnl_ticks || 0) >= 0 ? 'c-green' : 'c-red'}}" style="font-weight:700;">${{fmtSigned(ho.net_pnl_ticks)}} <span style="color:var(--ink-3);font-weight:400;">(${{(ho.sharpe_ratio || 0).toFixed(2)}})</span></td>
                       <td class="num">${{(val.cancel_win_rate * 100).toFixed(1)}}%</td>
@@ -843,25 +882,6 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title">${{t("diffTitle")}}</h2>
-              <p class="card-sub">${{t("diffSub")}}</p>
-            </div>
-            <span class="pill green">+28.0 pts · -81.8% MaxDD · 2.0× Faster</span>
-          </div>
-          <div class="diff-grid">
-            ${{t("diffs").map(([title, oldS, newS]) => `
-              <div class="diff-card">
-                <div style="font-weight:680;font-size:0.84rem;">${{title}}</div>
-                <div class="diff-old">${{oldS}}</div>
-                <div class="diff-new">${{newS}}</div>
-              </div>
-            `).join("")}}
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
               <h2 class="card-title">${{t("archTitle")}}</h2>
               <p class="card-sub">${{t("archSub")}}</p>
             </div>
@@ -874,6 +894,143 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         </div>
       `;
       renderRaceWidget();
+    }}
+
+    function formatDiffHtml(diffText) {{
+      if (!diffText || !diffText.trim()) return `<span style="color:#71717a;">(No RTL source diff in this iteration)</span>`;
+      return diffText.split("\\n").map(line => {{
+        const safe = escHtml(line);
+        if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("@@")) return `<span class="diff-ln-hdr">${{safe}}</span>`;
+        if (line.startsWith("+")) return `<span class="diff-ln-add">${{safe}}</span>`;
+        if (line.startsWith("-")) return `<span class="diff-ln-del">${{safe}}</span>`;
+        return safe + "\\n";
+      }}).join("");
+    }}
+
+    function renderTrajectorySvg(iters) {{
+      if (!iters || iters.length < 2) return "";
+      const W = 980, H = 230, padL = 62, padR = 68, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = iters.length;
+      const sx = i => padL + (i / Math.max(1, n - 1)) * plotW;
+      const syScore = v => padT + (1 - Math.max(0, Math.min(100, v)) / 100) * plotH;
+      const maxT2t = Math.max(8, ...iters.map(x => x.t2t_p999_ns || 0)) * 1.25;
+      const syT2t = v => padT + (1 - Math.max(0, v) / maxT2t) * plotH;
+
+      const scorePts = iters.map((x, i) => `${{sx(i).toFixed(1)}},${{syScore(x.composite_score).toFixed(1)}}`).join(" ");
+      const t2tPts = iters.map((x, i) => `${{sx(i).toFixed(1)}},${{syT2t(x.t2t_p999_ns).toFixed(1)}}`).join(" ");
+
+      const dots = iters.map((x, i) => {{
+        const cx = sx(i).toFixed(1);
+        const cyS = syScore(x.composite_score).toFixed(1);
+        const cyT = syT2t(x.t2t_p999_ns).toFixed(1);
+        const fillS = x.valid ? "#059669" : "#dc2626";
+        const cySNum = Number(cyS), cyTNum = Number(cyT);
+        const sLblY = (Math.abs(cySNum - cyTNum) < 18 && cySNum >= cyTNum) ? cySNum + 16 : cySNum - 10;
+        const tLblY = (Math.abs(cySNum - cyTNum) < 18 && cySNum >= cyTNum) ? cyTNum - 9 : cyTNum + 15;
+        return `
+          <line x1="${{cx}}" y1="${{padT}}" x2="${{cx}}" y2="${{H - padB}}" stroke="#f4f4f5"/>
+          <circle cx="${{cx}}" cy="${{cyS}}" r="6" fill="${{fillS}}" stroke="#fff" stroke-width="2"/>
+          <text x="${{cx}}" y="${{sLblY.toFixed(1)}}" text-anchor="middle" fill="${{fillS}}" font-family="monospace" font-size="10.5" font-weight="700">${{x.composite_score.toFixed(1)}}</text>
+          <circle cx="${{cx}}" cy="${{cyT}}" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+          <text x="${{cx}}" y="${{tLblY.toFixed(1)}}" text-anchor="middle" fill="#b45309" font-family="monospace" font-size="9.5">${{x.t2t_p999_ns.toFixed(2)}}ns</text>
+          <text x="${{cx}}" y="${{H - 10}}" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="10.5" font-weight="600">Iter ${{x.iteration}}${{x.iteration === 0 ? ' (Seed)' : ''}}</text>
+        `;
+      }}).join("");
+
+      return `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">
+          <line x1="${{padL}}" y1="${{padT}}" x2="${{W - padR}}" y2="${{padT}}" stroke="#e4e4e7"/>
+          <line x1="${{padL}}" y1="${{H - padB}}" x2="${{W - padR}}" y2="${{H - padB}}" stroke="#d4d4d8"/>
+          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#059669" font-family="monospace" font-size="10">100</text>
+          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#059669" font-family="monospace" font-size="10">0</text>
+          <text x="${{W - padR + 8}}" y="${{padT + 4}}" fill="#b45309" font-family="monospace" font-size="10">${{maxT2t.toFixed(1)}}ns</text>
+          <text x="${{W - padR + 8}}" y="${{H - padB + 4}}" fill="#b45309" font-family="monospace" font-size="10">0ns</text>
+          <polyline fill="none" stroke="#059669" stroke-width="2.5" points="${{scorePts}}"/>
+          <polyline fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" points="${{t2tPts}}"/>
+          ${{dots}}
+        </svg>
+      `;
+    }}
+
+    function renderEvolution() {{
+      const camps = DATA.autopilot_campaigns || [];
+      const host = document.getElementById("sec-evolution");
+      if (!camps.length) {{
+        host.innerHTML = `<div class="card"><h2 class="card-title">${{t("evoTitle")}}</h2><p class="card-sub">${{t("evoNoData")}}</p></div>`;
+        return;
+      }}
+      const camp = camps[0];
+      const meta = camp.campaign || {{}};
+      const iters = camp.iterations || [];
+      if (SELECTED_ITER_IDX < 0 || SELECTED_ITER_IDX >= iters.length) {{
+        let bestIdx = iters.length - 1, bestSc = -1;
+        iters.forEach((it, idx) => {{ if (it.valid && it.composite_score > bestSc) {{ bestSc = it.composite_score; bestIdx = idx; }} }});
+        SELECTED_ITER_IDX = bestIdx;
+      }}
+      const sel = iters[SELECTED_ITER_IDX] || iters[0];
+
+      host.innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">${{t("evoTitle")}}</h2>
+              <p class="card-sub">${{t("evoSub")}}</p>
+            </div>
+            <div class="pill-row">
+              <span class="pill violet">Agent: ${{meta.agent || 'codex'}}</span>
+              <span class="pill blue">Board: ${{meta.board_id || ''}}</span>
+              <span class="pill green">Valid: ${{camp.valid_iterations}} / ${{camp.total_iterations}}</span>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+              <span class="mono" style="font-size:0.8rem;font-weight:700;">Co-Design Composite Score (green, 0–100) vs Hardware T2T Latency (amber dashed, ns)</span>
+              <span class="mono" style="font-size:0.74rem;color:var(--ink-3);">Sealed Held-Out strictly hidden from Agent during optimization</span>
+            </div>
+            ${{renderTrajectorySvg(iters)}}
+          </div>
+
+          <div class="two-col">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${{iters.map((it, idx) => `
+                <div class="iter-card ${{idx === SELECTED_ITER_IDX ? 'selected' : ''}}" onclick="SELECTED_ITER_IDX=${{idx}}; renderEvolution();">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="mono" style="font-weight:700;font-size:0.84rem;">
+                      Iter ${{it.iteration}} ${{it.iteration === 0 ? '(Seed Baseline)' : '(' + it.agent_label + ')'}}
+                    </span>
+                    <div class="pill-row">
+                      ${{it.valid ? '<span class="pill green">PASS · BIT-EXACT</span>' : '<span class="pill red">GATE FAIL</span>'}}
+                      ${{it.rolled_back ? '<span class="pill amber">ROLLED BACK</span>' : ''}}
+                      <span class="pill">${{it.latency_cycles}} cyc · ${{it.t2t_p999_ns.toFixed(2)}} ns</span>
+                    </div>
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--ink-2);margin:6px 0;">${{escHtml(it.hypothesis || '')}}</div>
+                  <div class="mono" style="font-size:0.74rem;color:var(--ink-3);display:flex;gap:12px;flex-wrap:wrap;">
+                    <span>Score: <strong style="color:var(--ink);">${{it.composite_score.toFixed(1)}}</strong></span>
+                    <span>Val: <strong class="${{it.val_net_pnl_ticks >= 0 ? 'c-green' : 'c-red'}}">${{fmtSigned(it.val_net_pnl_ticks)}} (${{it.val_sharpe.toFixed(2)}})</strong></span>
+                    <span>Held-Out: <strong class="${{(it.heldout_net_pnl_ticks || 0) >= 0 ? 'c-green' : 'c-red'}}">${{fmtSigned(it.heldout_net_pnl_ticks)}} (${{(it.heldout_sharpe || 0).toFixed(2)}})</strong></span>
+                    <span>RTL Diff: +${{it.rtl_lines_added}}/-${{it.rtl_lines_removed}}</span>
+                  </div>
+                </div>
+              `).join("")}}
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="mono" style="font-weight:700;font-size:0.86rem;">${{t("evoDiffTitle")}} · Iter ${{sel.iteration}}</span>
+                <span class="pill">+${{sel.rtl_lines_added}} / -${{sel.rtl_lines_removed}} lines SV</span>
+              </div>
+              <p style="font-size:0.82rem;color:var(--ink-2);line-height:1.5;margin:0 0 10px;">
+                <strong>Hypothesis:</strong> ${{escHtml(sel.hypothesis || 'Baseline evaluation')}}
+              </p>
+              ${{sel.gate_failures && sel.gate_failures.length ? `<div class="pill red" style="margin-bottom:8px;">Gate Failures: ${{sel.gate_failures.join(', ')}}</div>` : ''}}
+              <pre class="diff-pre">${{formatDiffHtml(sel.rtl_diff_excerpt)}}</pre>
+            </div>
+          </div>
+        </div>
+      `;
     }}
 
     function renderLatencyBarSvg(sweep) {{
@@ -932,7 +1089,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
               return `
                 <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--bg);">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                    <span class="mono" style="font-weight:700;font-size:0.92rem;">${{ev.strategy_id}}</span>
+                    <span class="mono" style="font-weight:700;font-size:0.9rem;">${{ev.strategy_id}}</span>
                     <span class="pill green">FPGA vs CPU: ${{fmtSigned(adv)}} ticks</span>
                   </div>
                   ${{renderLatencyBarSvg(sweep)}}
@@ -963,34 +1120,76 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       `;
     }}
 
-    function renderLivePriceSvg(series) {{
+    function renderLivePriceSvg(series, fills) {{
       const pts = (series && series.points) || [];
       if (pts.length < 2) return `<div style="padding:20px;color:var(--ink-3);">No price points recorded.</div>`;
-      const W = 820, H = 220, padL = 78, padR = 20, padT = 18, padB = 30;
-      const minP = Math.min(...pts.map(p => p.bid_usd));
-      const maxP = Math.max(...pts.map(p => p.ask_usd));
+      const W = 620, H = 220, padL = 78, padR = 16, padT = 18, padB = 30;
+      const allPx = pts.map(p => p.mid_usd).concat((fills || []).map(f => f.price_usd));
+      const minP = Math.min(...allPx), maxP = Math.max(...allPx);
       const spanP = Math.max(0.01, maxP - minP);
       const maxT = Math.max(0.1, pts[pts.length - 1].dt_s);
-      const sx = dt => padL + (dt / maxT) * (W - padL - padR);
+      const sx = dt => padL + (Math.min(maxT, Math.max(0, dt)) / maxT) * (W - padL - padR);
       const sy = px => padT + (1 - (px - minP) / spanP) * (H - padT - padB);
       const pathD = pts.map((p, i) => `${{i === 0 ? 'M' : 'L'}} ${{sx(p.dt_s).toFixed(1)}} ${{sy(p.mid_usd).toFixed(1)}}`).join(" ");
       const areaD = pathD + ` L ${{sx(pts[pts.length - 1].dt_s).toFixed(1)}} ${{H - padB}} L ${{padL}} ${{H - padB}} Z`;
+
+      // Downsample fill markers to <= 60 crisp triangles so dense 15m sessions stay legible
+      const fl = fills || [];
+      const fStep = Math.max(1, Math.floor(fl.length / 60));
+      const markers = fl.filter((_, i) => i % fStep === 0).map(f => {{
+        const x = sx(f.dt_s || 0), y = sy(f.price_usd);
+        if (f.side === "BUY") {{
+          return `<polygon points="${{x.toFixed(1)}},${{(y-5).toFixed(1)}} ${{(x-4).toFixed(1)}},${{(y+3).toFixed(1)}} ${{(x+4).toFixed(1)}},${{(y+3).toFixed(1)}}" fill="#059669" opacity="0.88"/>`;
+        }}
+        return `<polygon points="${{x.toFixed(1)}},${{(y+5).toFixed(1)}} ${{(x-4).toFixed(1)}},${{(y-3).toFixed(1)}} ${{(x+4).toFixed(1)}},${{(y-3).toFixed(1)}}" fill="#dc2626" opacity="0.88"/>`;
+      }}).join("");
+
       return `
         <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">
           <defs>
             <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#059669" stop-opacity="0.01"/>
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
             </linearGradient>
           </defs>
           <line x1="${{padL}}" y1="${{padT}}" x2="${{W - padR}}" y2="${{padT}}" stroke="#e4e4e7"/>
           <line x1="${{padL}}" y1="${{H - padB}}" x2="${{W - padR}}" y2="${{H - padB}}" stroke="#d4d4d8"/>
-          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10.5">$${{maxP.toLocaleString(undefined, {{minimumFractionDigits:2, maximumFractionDigits:2}})}}</text>
-          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10.5">$${{minP.toLocaleString(undefined, {{minimumFractionDigits:2, maximumFractionDigits:2}})}}</text>
+          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{maxP.toLocaleString(undefined, {{minimumFractionDigits:2, maximumFractionDigits:2}})}}</text>
+          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{minP.toLocaleString(undefined, {{minimumFractionDigits:2, maximumFractionDigits:2}})}}</text>
           <path d="${{areaD}}" fill="url(#priceFill)"/>
-          <path d="${{pathD}}" fill="none" stroke="#059669" stroke-width="2"/>
-          <text x="${{padL}}" y="${{H - 8}}" fill="#71717a" font-family="monospace" font-size="10">0.0s</text>
-          <text x="${{W - padR}}" y="${{H - 8}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">${{maxT.toFixed(1)}}s (Real Live Wire Capture)</text>
+          <path d="${{pathD}}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+          ${{markers}}
+          <text x="${{padL}}" y="${{H - 8}}" fill="#71717a" font-family="monospace" font-size="10">0s</text>
+          <text x="${{W - padR}}" y="${{H - 8}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">${{(maxT / 60).toFixed(1)}} min (${{maxT.toFixed(0)}}s) · ▲ BUY / ▼ SELL</text>
+        </svg>
+      `;
+    }}
+
+    function renderLiveEquitySvg(series) {{
+      const pts = (series && series.points) || [];
+      if (pts.length < 2 || pts[0].mtm_pnl_usd === undefined) {{
+        return `<div style="padding:28px;color:var(--ink-3);font-size:0.8rem;">MTM equity trace available on sessions recorded with tickforge v0.2+.</div>`;
+      }}
+      const W = 620, H = 220, padL = 72, padR = 16, padT = 18, padB = 30;
+      const pnls = pts.map(p => Number(p.mtm_pnl_usd || 0));
+      const minE = Math.min(0, ...pnls), maxE = Math.max(0, ...pnls);
+      const spanE = Math.max(0.05, maxE - minE);
+      const maxT = Math.max(0.1, pts[pts.length - 1].dt_s);
+      const sx = dt => padL + (dt / maxT) * (W - padL - padR);
+      const sy = e => padT + (1 - (e - minE) / spanE) * (H - padT - padB);
+      const zeroY = sy(0);
+      const finalE = pnls[pnls.length - 1];
+      const stroke = finalE >= 0 ? "#059669" : "#dc2626";
+      const pathD = pts.map((p, i) => `${{i === 0 ? 'M' : 'L'}} ${{sx(p.dt_s).toFixed(1)}} ${{sy(Number(p.mtm_pnl_usd || 0)).toFixed(1)}}`).join(" ");
+
+      return `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">
+          <line x1="${{padL}}" y1="${{zeroY.toFixed(1)}}" x2="${{W - padR}}" y2="${{zeroY.toFixed(1)}}" stroke="#a1a1aa" stroke-dasharray="3,3"/>
+          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{maxE.toFixed(2)}}</text>
+          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{minE.toFixed(2)}}</text>
+          <path d="${{pathD}}" fill="none" stroke="${{stroke}}" stroke-width="2"/>
+          <text x="${{padL}}" y="${{H - 8}}" fill="#71717a" font-family="monospace" font-size="10">0s</text>
+          <text x="${{W - padR}}" y="${{H - 8}}" text-anchor="end" fill="${{stroke}}" font-family="monospace" font-size="10" font-weight="700">Final MTM: $${{fmtSigned(finalE, 2)}} USD</text>
         </svg>
       `;
     }}
@@ -1006,6 +1205,8 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       const va = s.verilator_audit || {{}};
       const lk = t("liveKpis");
       const lh = t("liveHeaders");
+      const recentFills = (cur.fills || []).slice(-25).reverse();
+
       document.getElementById("sec-live").innerHTML = `
         <div class="card">
           <div class="card-head">
@@ -1017,57 +1218,72 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
               ${{sessions.map((sess, i) => `
                 <button class="seg-btn ${{i === SELECTED_LIVE_IDX ? 'active' : ''}}"
                   onclick="SELECTED_LIVE_IDX=${{i}}; renderLive();">
-                  ${{sess.summary.venue}}:${{sess.summary.symbol}}
+                  ${{sess.summary.venue}}:${{sess.summary.symbol}} (${{(sess.summary.elapsed_seconds / 60).toFixed(1)}}m)
                 </button>
               `).join("")}}
             </div>
           </div>
 
-          <div class="three-col" style="margin-bottom:16px;">
+          <div class="four-col" style="margin-bottom:16px;">
             <div class="kpi-card">
               <div class="kpi-label">${{lk[0]}}</div>
               <div class="kpi-val">${{s.ticks_processed.toLocaleString()}}</div>
-              <div class="kpi-sub">${{s.elapsed_seconds.toFixed(2)}}s · ${{(s.ticks_processed / Math.max(0.1, s.elapsed_seconds)).toFixed(1)}} msg/s · ${{cur.series.trade_count}} aggTrades</div>
+              <div class="kpi-sub">${{(s.elapsed_seconds / 60).toFixed(1)}} min (${{s.elapsed_seconds.toFixed(0)}}s) · ${{(s.ticks_processed / Math.max(0.1, s.elapsed_seconds)).toFixed(1)}} msg/s</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">${{lk[1]}}</div>
-              <div class="kpi-val c-blue">${{s.orders_submitted}}</div>
-              <div class="kpi-sub">Maker Fills: ${{s.maker_fills}} · HardRisk Rejects: ${{s.risk_rejections}} · Mid: $${{s.final_mid_usd.toLocaleString(undefined, {{minimumFractionDigits:2}})}}</div>
+              <div class="kpi-val c-blue">${{s.maker_fills + s.taker_fills}} fills</div>
+              <div class="kpi-sub">${{s.total_volume_base.toFixed(3)}} base vol · ${{s.orders_submitted.toLocaleString()}} orders · HardRisk Rejects: ${{s.risk_rejections}}</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">${{lk[2]}}</div>
+              <div class="kpi-val ${{s.net_pnl_usd >= 0 ? 'c-green' : 'c-red'}}">$${{fmtSigned(s.net_pnl_usd, 2)}}</div>
+              <div class="kpi-sub">Max DD: $${{s.max_drawdown_usd.toFixed(2)}} · End Inv: ${{s.final_inventory_lots > 0 ? '+' : ''}}${{s.final_inventory_lots}} lots · Mid $${{s.final_mid_usd.toLocaleString(undefined, {{minimumFractionDigits:2}})}}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">${{lk[3]}}</div>
               <div class="kpi-val c-green">${{va.passed ? '100% BIT-EXACT' : 'FAIL'}}</div>
               <div class="kpi-sub">T2T=${{s.fpga_t2t_ns.toFixed(2)}} ns (${{va.latency_p999_cycles || '-'}} cyc) · Jitter=${{va.jitter_cycles ?? '-'}} · KillSwitch=${{va.kill_switch_passed ? 'OK' : 'FAIL'}}</div>
             </div>
           </div>
 
-          <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--bg);margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
-              <span class="mono" style="font-size:0.82rem;font-weight:700;">${{s.venue.toUpperCase()}} · ${{s.symbol}} Live Mid-Price Trajectory</span>
-              <span class="pill green">Board: ${{s.board_id}} · Strategy: ${{s.strategy_id}}</span>
+          <div class="two-col" style="margin-bottom:16px;">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <span class="mono" style="font-size:0.8rem;font-weight:700;">${{s.symbol}} Live Mid-Price + Shadow Fill Markers</span>
+                <span class="pill blue">${{s.started_at_utc ? s.started_at_utc.slice(11,19) + '–' + (s.finished_at_utc || '').slice(11,19) + ' UTC' : s.venue}}</span>
+              </div>
+              ${{renderLivePriceSvg(cur.series, cur.fills)}}
             </div>
-            ${{renderLivePriceSvg(cur.series)}}
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <span class="mono" style="font-size:0.8rem;font-weight:700;">Live Cumulative MTM PnL (USD)</span>
+                <span class="pill green">${{s.board_id}} · ${{s.strategy_id}}</span>
+              </div>
+              ${{renderLiveEquitySvg(cur.series)}}
+            </div>
           </div>
 
-          ${{cur.fills.length ? `
-            <div class="tbl-wrap">
+          ${{recentFills.length ? `
+            <div style="font-family:var(--mono);font-size:0.78rem;color:var(--ink-3);margin-bottom:6px;">Latest ${{recentFills.length}} of ${{cur.fills.length}} recorded live shadow fills (full log in <code>paper_trades.jsonl</code>):</div>
+            <div class="tbl-wrap" style="max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
               <table>
                 <thead><tr><th>${{lh[0]}}</th><th class="num">${{lh[1]}}</th><th class="num">${{lh[2]}}</th><th>${{lh[3]}}</th><th class="num">${{lh[4]}}</th><th class="num">${{lh[5]}}</th></tr></thead>
                 <tbody>
-                  ${{cur.fills.map(f => `
+                  ${{recentFills.map(f => `
                     <tr>
                       <td><span class="pill ${{f.side === 'BUY' ? 'green' : 'red'}}">${{f.side}}</span></td>
                       <td class="num">$${{f.price_usd.toLocaleString(undefined, {{minimumFractionDigits:2}})}}</td>
                       <td class="num">${{f.qty_base.toFixed(4)}}</td>
                       <td>${{f.is_maker ? 'Post-Only Maker' : 'Taker'}}</td>
                       <td class="num">${{f.inventory_lots > 0 ? '+' : ''}}${{f.inventory_lots}} lots</td>
-                      <td class="num">${{fmtSigned(f.mtm_pnl_usd, 4)}}</td>
+                      <td class="num ${{f.mtm_pnl_usd >= 0 ? 'c-green' : 'c-red'}}">$${{fmtSigned(f.mtm_pnl_usd, 4)}}</td>
                     </tr>
                   `).join("")}}
                 </tbody>
               </table>
             </div>
-          ` : `<p style="font-size:0.82rem;color:var(--ink-3);margin:0;">Recorded ${{s.ticks_processed}} real live ticks with 0 accidental crossing fills under Post-Only maker quoting; 100% of ${{s.orders_submitted}} outbound decisions verified bit-exact on Verilator RTL.</p>`}}
+          ` : ''}}
         </div>
       `;
     }}
@@ -1075,13 +1291,60 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     function renderSilicon() {{
       const fc = DATA.frozen_contract;
       const rl = fc.risk_limits;
+      const receipts = DATA.vivado_receipts || [];
+      const ph = t("pnrHeaders");
       const riskRows = t("silRiskRows").map(([name, val]) => [
         name,
         val.replace("__QTY__", rl.max_order_qty).replace("__POS__", rl.max_net_pos)
            .replace("__COLLAR__", rl.price_collar_ticks).replace("__RATE__", rl.max_orders_per_window)
            .replace("__WIN__", rl.rate_window_ns)
       ]);
+
       document.getElementById("sec-silicon").innerHTML = `
+        ${{receipts.length ? `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">${{t("pnrTitle")}}</h2>
+                <p class="card-sub">${{t("pnrSub")}}</p>
+              </div>
+              <span class="pill green">AMD Vivado 2022.2 Routed Sign-Off</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${{ph[0]}} / ${{ph[2]}}</th><th class="num">${{ph[3]}}</th>
+                    <th class="num">${{ph[4]}}</th><th class="num">${{ph[5]}}</th><th class="num">${{ph[6]}}</th>
+                    <th class="num">${{ph[7]}}</th><th class="num">${{ph[8]}}</th><th>${{ph[9]}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${{receipts.map(r => `
+                    <tr class="${{r.timing_met ? 'highlight-row' : ''}}">
+                      <td>
+                        <div class="mono" style="font-weight:700;">${{r.build_id}}</div>
+                        <div class="mono" style="font-size:0.72rem;color:var(--ink-3);">${{r.fpga_part}}</div>
+                      </td>
+                      <td class="num">${{r.target_clock_mhz.toFixed(0)}} MHz (${{r.target_period_ns.toFixed(2)}}ns)</td>
+                      <td class="num ${{r.wns_ns >= 0 ? 'c-green' : 'c-red'}}">${{fmtSigned(r.wns_ns, 3)}} / ${{fmtSigned(r.whs_ns, 3)}} ns</td>
+                      <td class="num" style="font-weight:700;color:var(--blue);">${{r.fmax_mhz.toFixed(2)}} MHz</td>
+                      <td class="num" style="font-weight:700;color:var(--green);">${{r.physical_t2t_ns.toFixed(2)}} ns (${{r.latency_cycles}}c)</td>
+                      <td class="num">${{r.lut_used.toLocaleString()}} / ${{r.ff_used.toLocaleString()}} / ${{r.dsp_used}}</td>
+                      <td class="num">${{r.total_power_w.toFixed(3)}} W</td>
+                      <td>${{r.timing_met ? '<span class="pill green">MET</span>' : '<span class="pill red">VIOLATED</span>'}}</td>
+                    </tr>
+                  `).join("")}}
+                </tbody>
+              </table>
+            </div>
+            <details style="margin-top:12px;">
+              <summary>Inspect Raw Vivado Routed Timing Excerpt (${{receipts[0].build_id}})</summary>
+              <pre class="diff-pre">${{escHtml(receipts[0].timing_excerpt || '')}}</pre>
+            </details>
+          </div>
+        ` : ''}}
+
         <div class="card">
           <div class="card-head">
             <div>
@@ -1093,26 +1356,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
 
           <h3 style="font-size:0.88rem;margin:4px 0 10px;" class="mono">${{t("silWireTitle")}}</h3>
           <div class="wire-grid" style="margin-bottom:18px;">
-            <div class="wire-cell">
-              <div class="wire-bits">WORD 0 · [63:0]</div>
-              <div class="wire-name">ts_ns (uint64)</div>
-              <div class="wire-desc">Monotonic PTP / local wire arrival timestamp (ns)</div>
-            </div>
-            <div class="wire-cell">
-              <div class="wire-bits">WORD 1 · [127:64]</div>
-              <div class="wire-name">seq · sym · type/act · flags</div>
-              <div class="wire-desc">seq_num[31:0], symbol[15:0], msg/action[7:0], hardware risk_flags[7:0]</div>
-            </div>
-            <div class="wire-cell">
-              <div class="wire-bits">WORD 2 · [191:128]</div>
-              <div class="wire-name">bid_px · ask_px</div>
-              <div class="wire-desc">Fixed-point integer ticks (uint32 × 2, atomic mass-quote)</div>
-            </div>
-            <div class="wire-cell">
-              <div class="wire-bits">WORD 3 · [255:192]</div>
-              <div class="wire-name">bid_qty · ask_qty</div>
-              <div class="wire-desc">Fixed-point integer lots (uint32 × 2, zero float)</div>
-            </div>
+            <div class="wire-cell"><div class="wire-bits">WORD 0 · [63:0]</div><div class="wire-name">ts_ns (uint64)</div><div class="wire-desc">Monotonic PTP / local wire arrival timestamp (ns)</div></div>
+            <div class="wire-cell"><div class="wire-bits">WORD 1 · [127:64]</div><div class="wire-name">seq · sym · type/act · flags</div><div class="wire-desc">seq_num[31:0], symbol[15:0], msg/action[7:0], hardware risk_flags[7:0]</div></div>
+            <div class="wire-cell"><div class="wire-bits">WORD 2 · [191:128]</div><div class="wire-name">bid_px · ask_px</div><div class="wire-desc">Fixed-point integer ticks (uint32 × 2, atomic mass-quote)</div></div>
+            <div class="wire-cell"><div class="wire-bits">WORD 3 · [255:192]</div><div class="wire-name">bid_qty · ask_qty</div><div class="wire-desc">Fixed-point integer lots (uint32 × 2, zero float)</div></div>
           </div>
 
           <div class="two-col">
@@ -1157,7 +1404,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
               <h2 class="card-title">${{t("apTitle")}}</h2>
               <p class="card-sub">${{t("apSub")}}</p>
             </div>
-            <span class="pill green">Standalone · Optional HWForge</span>
+            <div class="pill-row">
+              <a class="pill blue" href="${{DATA.project.report_url || '#'}}" target="_blank" rel="noopener">Full REPORT.md ↗</a>
+              <span class="pill green">Standalone · Optional HWForge</span>
+            </div>
           </div>
           <div class="two-col">
             <div>
@@ -1174,13 +1424,13 @@ uv run python examples/01_verify_rtl.py
 uv run python examples/02_latency_vs_alpha.py
 uv run python examples/03_live_binance_paper.py
 
-# 3. Record live Binance / OKX ticks + Shadow Paper Trading + RTL Audit
+# 3. Record 15-min live Binance ticks + Shadow Paper Trading + RTL Audit
 uv run tickforge paper --venue binance-vision --symbol BTCUSDT \\
-  --strategy-dir hardware/strategies/ofi_mm_v1_fast --duration 30
+  --strategy-dir hardware/strategies/ofi_mm_v1_fast --duration 900
 
 # 4. Launch AI Coding Agent Co-Design Autopilot Loop
-uv run tickforge autopilot --agent claude-code --model claude-opus-5-5 \\
-  --effort high --iterations 5</pre>
+uv run tickforge autopilot --agent codex --model gpt-6.3-astra \\
+  --effort medium --iterations 4</pre>
             </div>
             <div>
               <h3 style="font-size:0.88rem;margin:0 0 10px;" class="mono">${{t("apBoardTitle")}}</h3>
@@ -1201,7 +1451,7 @@ uv run tickforge autopilot --agent claude-code --model claude-opus-5-5 \\
               </div>
               <div style="margin-top:14px;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:0.82rem;color:var(--ink-2);line-height:1.55;">
                 <strong>Silicothon × TickForge Architecture:</strong>
-                TickForge works 100% standalone (zero private dependencies, verified on GitHub Actions with Verilator) and automatically upgrades into <strong>Silicothon / <code>hwforge</code></strong> when installed alongside it for Vivado/Vitis Post-PnR, multi-vendor EDA, and Stage 0 LLM integrity auditing.
+                TickForge runs 100% standalone with zero private dependencies and seamlessly upgrades into <strong>Silicothon / <code>hwforge</code></strong> when installed alongside it for Vivado/Vitis Post-PnR, multi-vendor EDA, and Stage 0 LLM integrity auditing.
               </div>
             </div>
           </div>
@@ -1213,6 +1463,7 @@ uv run tickforge autopilot --agent claude-code --model claude-opus-5-5 \\
       renderNav();
       renderHero();
       renderOverview();
+      renderEvolution();
       renderLatency();
       renderLive();
       renderSilicon();

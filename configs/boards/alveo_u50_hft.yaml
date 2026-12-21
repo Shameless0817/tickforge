@@ -1,0 +1,20 @@
+# Local verified AMD Alveo U50 HFT execution profile
+board_id: alveo_u50_hft
+board_name: "AMD Alveo U50 (HBM2, 75W)"
+fpga_part: "xcu50-fsvh2104-2-e"
+shell_platform: "xilinx_u50_gen3x16_xdma_5_202210_1"
+process_node: "TSMC 16nm FinFET+"
+target_clock_mhz: 250.0
+clock_band_mhz:
+  min: 150.0
+  max: 350.0
+resource_ceilings:
+  lut_pct: 40.0
+  ff_pct: 40.0
+  bram_pct: 50.0
+  uram_pct: 50.0
+  dsp_pct: 50.0
+network_phy:
+  interface: "1x QSFP28 (4x10GbE / 100GbE)"
+  estimated_mac_phy_oneway_ns: 140.0
+notes: "Verified local Vivado/Vitis Post-PnR target from Silicothon U50_PC host."

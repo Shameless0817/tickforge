@@ -1,0 +1,18 @@
+strategy_id: ofi_mm_v0
+name: "Multi-Level LOB + OFI / Microprice Avellaneda-Stoikov Market Maker (Seed v0)"
+description: >
+  Deterministic 3-stage RTL strategy (+1 cycle frozen HardRiskGuard = 4 cycles T2T, 0 jitter, II=1).
+  Maintains a 4-level on-chip LOB cache, computes Cont-Kukanov-Stoikov OFI EMA and trade imbalance,
+  emits immediate CANCEL_ALL on toxic informed sweeps, and quotes inventory-skewed passive two-sided spreads.
+board_profile: alveo_u50_hft
+golden_module: "hardware.strategies.ofi_mm_v0.golden:OfiMmV0Golden"
+params:
+  ofi_shift: 4
+  max_skew_ticks: 4
+  inv_gamma_num: 1
+  inv_gamma_shift: 4
+  half_spread_ticks: 1
+  min_spread_ticks: 1
+  base_quote_qty: 5
+  toxic_ofi_thresh: 65
+  soft_pos_limit: 80

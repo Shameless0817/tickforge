@@ -1,0 +1,20 @@
+# AMD Alveo U280 HFT execution profile
+board_id: alveo_u280_hft
+board_name: "AMD Alveo U280 (32-ch HBM2)"
+fpga_part: "xcu280-fsvh2892-2L-e"
+shell_platform: "xilinx_u280_gen3x16_xdma_1_202211_1"
+process_node: "TSMC 16nm FinFET+"
+target_clock_mhz: 300.0
+clock_band_mhz:
+  min: 150.0
+  max: 400.0
+resource_ceilings:
+  lut_pct: 40.0
+  ff_pct: 40.0
+  bram_pct: 50.0
+  uram_pct: 50.0
+  dsp_pct: 50.0
+network_phy:
+  interface: "2x QSFP28 (100GbE)"
+  estimated_mac_phy_oneway_ns: 140.0
+notes: "Canonical Silicothon HBM2 datacenter board for HFT + inline ML / QP workloads."

@@ -1,0 +1,10 @@
+# Human-Authored Immutable Hard Risk Limits
+# Mirrors hardware/frozen/hard_risk_guard.sv default parameters.
+# Agents CANNOT modify these parameters or bypass hard_risk_guard.sv.
+schema_version: 1
+max_order_qty: 20
+max_net_pos: 100
+price_collar_ticks: 50
+max_orders_per_window: 64
+rate_window_ns: 1000
+allow_cancel_during_kill_switch: true

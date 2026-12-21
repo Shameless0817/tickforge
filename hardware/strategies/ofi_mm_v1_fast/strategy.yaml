@@ -1,0 +1,20 @@
+strategy_id: ofi_mm_v1_fast
+name: "Ultra-Low-Latency 2-Cycle Adaptive OFI + Volatility Spread Market Maker (Evolved v1)"
+description: >
+  Co-designed 1-cycle fused RTL strategy (+1 cycle frozen HardRiskGuard = 2 cycles T2T, 0 jitter, II=1, 0 DSP).
+  Adds shift-only 4:1 L1 book imbalance precursor detection, post-sweep cooldown, hardware volatility EMA spread
+  widening, and sharp Avellaneda-Stoikov inventory mean-reversion skew.
+board_profile: alveo_u50_hft
+golden_module: "hardware.strategies.ofi_mm_v1_fast.golden:OfiMmV1FastGolden"
+params:
+  ofi_shift: 4
+  max_skew_ticks: 3
+  inv_gamma_shift: 2
+  base_half_spread: 1
+  min_spread_ticks: 1
+  base_quote_qty: 4
+  inst_ofi_toxic_thresh: 50
+  ema_ofi_toxic_thresh: 55
+  book_ratio_shift: 2
+  cooldown_ticks: 3
+  soft_pos_limit: 24

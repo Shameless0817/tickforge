@@ -1,0 +1,20 @@
+# AMD Alveo UL3524 FinTech Ultra-Low-Latency Trading Card profile
+board_id: alveo_ul3524_hft
+board_name: "AMD Alveo UL3524 (Virtex US+ FinTech ULL)"
+fpga_part: "xcvu2p-fsvj2104-3-e"
+shell_platform: "amd_ul3524_ull_10g"
+process_node: "TSMC 16nm FinFET+"
+target_clock_mhz: 644.53125
+clock_band_mhz:
+  min: 322.26
+  max: 660.0
+resource_ceilings:
+  lut_pct: 45.0
+  ff_pct: 45.0
+  bram_pct: 55.0
+  uram_pct: 55.0
+  dsp_pct: 55.0
+network_phy:
+  interface: "2x SFP28 (10/25GbE GTF <3ns transceiver)"
+  estimated_mac_phy_oneway_ns: 7.0
+notes: "STAC-T0 13.9ns record-class silicon; boardless Vivado OOC/PnR compiles directly against xcvu2p-fsvj2104-3-e."

@@ -10,6 +10,7 @@ dist/
 *.egg-info/
 .tickforge_build/
 .tickforge_runs/
+site/
 verilator_cache/
 obj_dir/
 *.vcd

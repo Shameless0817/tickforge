@@ -1,0 +1,44 @@
+name: Deploy TickForge Showcase Portal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Verilator & C++ toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator g++ make
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync Python 3.12 environment
+        run: uv sync --dev --python 3.12
+
+      - name: Generate showcase site from real Verilator + recorded live Crypto receipts
+        run: |
+          uv run tickforge export-site --out-dir site
+          cp docs/screenshots/overview_portal.png site/og-card.png
+          touch site/.nojekyll
+
+      - name: Publish site/ to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          force_orphan: true
+          commit_message: "deploy: rebuild TickForge Showcase Portal from ${{ github.sha }}"

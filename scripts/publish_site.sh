@@ -18,10 +18,13 @@ TMP_DEPLOY="$(mktemp -d /tmp/tickforge-pages.XXXXXX)"
 trap 'rm -rf "$TMP_DEPLOY"' EXIT
 
 cp "$REPO_ROOT/site/index.html" "$REPO_ROOT/site/data.json" "$TMP_DEPLOY/"
+if [[ -f "$REPO_ROOT/docs/screenshots/overview_portal.png" ]]; then
+  cp "$REPO_ROOT/docs/screenshots/overview_portal.png" "$TMP_DEPLOY/og-card.png"
+fi
 touch "$TMP_DEPLOY/.nojekyll"
 
 git -C "$TMP_DEPLOY" init -b gh-pages >/dev/null
-git -C "$TMP_DEPLOY" add index.html data.json .nojekyll
+git -C "$TMP_DEPLOY" add .
 git -C "$TMP_DEPLOY" commit -m "deploy: update TickForge Showcase Portal ($(date -u +%Y-%m-%dT%H:%M:%SZ))" >/dev/null
 git -C "$TMP_DEPLOY" remote add origin "$REMOTE_URL"
 GIT_TERMINAL_PROMPT=0 git -C "$TMP_DEPLOY" push -u origin gh-pages --force

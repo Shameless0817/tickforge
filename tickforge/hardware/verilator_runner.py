@@ -11,8 +11,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hwforge.harness.hdl_policy import detect_candidate_hdl
-from hwforge.harness.scoring import RtlRobustnessAudit, parse_rtl_robustness_audit
+from tickforge._hwforge_compat import (
+    RtlRobustnessAudit,
+    detect_candidate_hdl,
+    parse_rtl_robustness_audit,
+)
 
 from tickforge.exchange.simulator import StrategyProtocol
 from tickforge.protocol.wire import OrderMsg, TickMsg, read_orders_bin, write_ticks_bin

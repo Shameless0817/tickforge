@@ -17,20 +17,21 @@ from typing import Any
 
 import yaml
 
-from hwforge.harness.hdl_policy import DetectedHdlInfo, detect_candidate_hdl
-from hwforge.harness.parsers.vivado_rpt import (
+from tickforge._hwforge_compat import (
+    ClockBand,
+    DetectedHdlInfo,
+    FpgaExecutionProfile,
+    ResourceCeilings,
+    Stage3GateResult,
     VivadoPowerSummary,
     VivadoTimingSummary,
     VivadoUtilizationSummary,
+    detect_candidate_hdl,
+    evaluate_stage3_gates,
+    generate_ooc_synth_tcl,
     parse_vivado_power_report,
     parse_vivado_timing_report,
     parse_vivado_utilization_report,
-)
-from hwforge.harness.portable_spec import ClockBand, FpgaExecutionProfile, ResourceCeilings
-from hwforge.harness.vitis_builder import (
-    Stage3GateResult,
-    evaluate_stage3_gates,
-    generate_ooc_synth_tcl,
 )
 
 

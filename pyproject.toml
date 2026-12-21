@@ -4,20 +4,23 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tickforge"
-version = "0.1.0"
-description = "TickForge: AI-Agent x FPGA Co-Design High-Frequency Trading Autopilot built on HWForge/Silicothon"
+version = "0.2.0"
+description = "TickForge: AI-Agent x FPGA Co-Design High-Frequency Trading Autopilot"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "Apache-2.0"
 keywords = ["fpga", "hft", "high-frequency-trading", "quant", "coding-agent", "eda", "verilator", "vivado"]
 dependencies = [
-    "hwforge",
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "rich>=13.7",
     "requests>=2.31",
     "websockets>=14.0",
 ]
+
+# Optional full Silicothon/HWForge multi-vendor EDA & HIL integration:
+# Install alongside Silicothon in the same venv (`uv pip install -e ../silicothon`);
+# tickforge/_hwforge_compat.py auto-detects and delegates to hwforge at runtime.
 
 [project.scripts]
 tickforge = "tickforge.cli:main"
@@ -26,9 +29,6 @@ tickforge = "tickforge.cli:main"
 dev = [
     "pytest>=8.0",
 ]
-
-[tool.uv.sources]
-hwforge = { path = "../silicothon", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

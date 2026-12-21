@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from hwforge.harness.agent.drivers import AgentDriverConfig, create_agent_driver
+from tickforge._hwforge_compat import AgentDriverConfig, create_agent_driver
 
 from tickforge.autopilot.ledger import ExperimentLedger, LedgerEntry, hash_strategy_tree
 from tickforge.exchange.simulator import (

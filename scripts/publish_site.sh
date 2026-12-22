@@ -27,6 +27,6 @@ git -C "$TMP_DEPLOY" init -b gh-pages >/dev/null
 git -C "$TMP_DEPLOY" add .
 git -C "$TMP_DEPLOY" commit -m "deploy: update TickForge Showcase Portal ($(date -u +%Y-%m-%dT%H:%M:%SZ))" >/dev/null
 git -C "$TMP_DEPLOY" remote add origin "$REMOTE_URL"
-GIT_TERMINAL_PROMPT=0 git -C "$TMP_DEPLOY" push -u origin gh-pages --force
+GIT_TERMINAL_PROMPT=0 git -C "$TMP_DEPLOY" -c http.postBuffer=524288000 -c http.version=HTTP/1.1 push -u origin gh-pages --force
 
 echo "Published TickForge showcase -> https://shameless0817.github.io/tickforge/"

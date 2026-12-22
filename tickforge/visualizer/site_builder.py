@@ -15,6 +15,22 @@ from tickforge.hardware.eda_bridge import load_board_profile
 from tickforge.protocol.wire import MSG_BOOK_SNAPSHOT_L1, MSG_TRADE, read_ticks_bin
 from tickforge.risk.guard import RiskLimits, verify_frozen_contract
 from tickforge.visualizer.portal_template import render_tickforge_portal_html
+from tickforge.visualizer.replay_trace import build_replay
+
+
+def _collect_rtl_snippets(repo_root: Path) -> dict[str, str]:
+    """Verbatim decision logic shown next to the interactive models."""
+    spans = {
+        "autopilot_crypto_v3": "hardware/strategies/autopilot_crypto_v3/rtl/strategy_core.sv",
+        "hard_risk_guard": "hardware/frozen/hard_risk_guard.sv",
+    }
+    out: dict[str, str] = {}
+    for key, rel in spans.items():
+        lines = (repo_root / rel).read_text(encoding="utf-8").splitlines()
+        first = next(i for i, line in enumerate(lines) if "always_comb begin" in line)
+        last = next(i for i, line in enumerate(lines) if i > first and "always_ff" in line)
+        out[key] = "\n".join(lines[first:last]).rstrip()
+    return out
 
 
 def _sample_live_price_series(ticks_bin: Path, tick_size: float, max_points: int = 120) -> dict[str, Any]:
@@ -270,8 +286,11 @@ def build_site_payload(
         if match is not None:
             ev["vivado_post_pnr"] = match
 
+    summaries = [s["summary"] for s in live_sessions]
+    met = sum(1 for r in vivado_receipts if r.get("timing_met"))
+
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "project": {
             "name": "TickForge",
@@ -281,6 +300,15 @@ def build_site_payload(
             "silicothon_url": "https://shameless0817.github.io/silicothon-site/",
             "report_url": "https://github.com/Shameless0817/tickforge/blob/main/REPORT.md",
             "dataset_seed": dataset_seed,
+        },
+        "provenance": {
+            "recorded_ticks": sum(int(s.get("ticks_processed", 0)) for s in summaries),
+            "verilator_audited_ticks": sum(int((s.get("verilator_audit") or {}).get("ticks_total", 0)) for s in summaries),
+            "vivado_builds": len(vivado_receipts),
+            "vivado_met": met,
+            "vivado_missed": len(vivado_receipts) - met,
+            # Device LUT totals from the AMD Alveo U280 / U50 data sheets
+            "device_luts": {"alveo_u280_hft": 1303680, "alveo_u50_hft": 871680},
         },
         "frozen_contract": {
             "files": frozen_hashes,
@@ -300,6 +328,8 @@ def build_site_payload(
         "autopilot_campaigns": autopilot_campaigns,
         "vivado_receipts": vivado_receipts,
         "head_to_head": head_to_head,
+        "replay": build_replay(root),
+        "rtl_snippets": _collect_rtl_snippets(root),
     }
 
 

@@ -1,0 +1,48 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -17,13 +17,12 @@
+ );
+ 
+-    // Backpressure-safe pipeline enable (II=1 when downstream ready)
+-    logic pipe_en;
+-    assign pipe_en            = (~m_axis_order_tvalid) | m_axis_order_tready;
+-    assign s_axis_tick_tready = pipe_en;
++    assign s_axis_tick_tready = !m_axis_order_tvalid || m_axis_order_tready;
+ 
+     localparam int signed QTY = $signed(BASE_QUOTE_QTY);
+     localparam int signed ROOM = $signed(SOFT_POS_LIMIT) - QTY;
+     logic [31:0] last_bid;
+-    logic [2:0] score;
++    // The number of low-order ones encodes the saturating score (0 to 6).
++    logic [5:0] score, next_score;
++    logic bullish, bearish;
+     logic signed [31:0] inventory;
+     logic [31:0] bid, ask;
+@@ -34,27 +33,33 @@
+     assign snapshot = tick_msg_type(s_axis_tick_tdata) == MSG_BOOK_SNAPSHOT_L1
+                       && bid != 0 && ask > bid;
+-    assign buy = (score >= 5 && inventory <= ROOM) || (score >= 3 && inventory <= -QTY);
+-    assign sell = (score <= 1 && inventory >= -ROOM) || (score <= 3 && inventory >= QTY);
+ 
+-    // Both state and output advance only on enabled cycles. Use the pre-update
+-    // score to compute the order in parallel with the price comparison.
++    always_comb begin
++        next_score = score;
++        if (last_bid != 0 && bid > last_bid)
++            next_score = {score[4:0], 1'b1};
++        else if (bid < last_bid)
++            next_score = {1'b0, score[5:1]};
++    end
++
++    // Decode the current move in parallel with the inventory checks.
++    assign bullish = next_score[4];
++    assign bearish = !next_score[1];
++    assign buy = (bullish && inventory <= ROOM) || (!bearish && inventory <= -QTY);
++    assign sell = (bearish && inventory >= -ROOM) || (!bullish && inventory >= QTY);
++
+     always_ff @(posedge clk) begin
+         if (!rst_n) begin
+             pending <= 0;
+             last_bid <= 0;
+-            score <= 3;
++            score <= 6'b000111;

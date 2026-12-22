@@ -153,6 +153,13 @@ def _collect_vivado_receipts(repo_root: Path) -> list[dict[str, Any]]:
     return out
 
 
+def _collect_head_to_head(repo_root: Path) -> dict[str, Any] | None:
+    p = repo_root / "data" / "head_to_head" / "real_binance_comparison.json"
+    if not p.is_file():
+        return None
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def build_site_payload(
     *,
     repo_root: Path,
@@ -242,12 +249,22 @@ def build_site_payload(
     live_sessions = _collect_live_sessions(root)
     autopilot_campaigns = _collect_autopilot_campaigns(root)
     vivado_receipts = _collect_vivado_receipts(root)
+    head_to_head = _collect_head_to_head(root)
 
-    # Index Vivado Post-PnR receipts by (strategy_id, board_id) to enrich matching evaluations
+    # Index best MET Vivado Post-PnR receipt by (strategy_id, board_id) to enrich matching evaluations
     receipt_index: dict[tuple[str, str], dict[str, Any]] = {}
     for vr in vivado_receipts:
         key = (str(vr.get("strategy_id", "")), str(vr.get("board_id", "")))
-        receipt_index[key] = vr
+        prev = receipt_index.get(key)
+        if prev is None:
+            receipt_index[key] = vr
+        else:
+            # Prefer MET timing closure and lower physical T2T_ns
+            if (vr.get("timing_met") and not prev.get("timing_met")) or (
+                vr.get("timing_met") == prev.get("timing_met")
+                and float(vr.get("physical_t2t_ns", 999)) < float(prev.get("physical_t2t_ns", 999))
+            ):
+                receipt_index[key] = vr
     for ev in evaluations:
         match = receipt_index.get((ev["strategy_id"], ev["board_id"]))
         if match is not None:
@@ -282,6 +299,7 @@ def build_site_payload(
         "live_sessions": live_sessions,
         "autopilot_campaigns": autopilot_campaigns,
         "vivado_receipts": vivado_receipts,
+        "head_to_head": head_to_head,
     }
 
 

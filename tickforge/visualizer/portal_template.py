@@ -357,6 +357,8 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
     let ACTIVE_TAB = "overview";
     let SELECTED_BOARD = "alveo_ul3524_hft";
     let SELECTED_LIVE_IDX = 0;
+    let SELECTED_CAMP_IDX = 0;
+    let SELECTED_H2H_IDX = 0;
     let SELECTED_ITER_IDX = -1; // -1 -> auto-select best iteration
 
     // Interactive 350ns Race-to-Cancel Simulator state (defaults to CPU 25 us vs Ref UL3524 17 ns contrast!)
@@ -664,12 +666,15 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       const totalLiveTicks = liveList.reduce((acc, s) => acc + (s.summary.ticks_processed || 0), 0);
       const totalLiveFills = liveList.reduce((acc, s) => acc + (s.summary.maker_fills || 0) + (s.summary.taker_fills || 0), 0);
       const camps = DATA.autopilot_campaigns || [];
-      const bestCamp = camps[0] && camps[0].best_entry;
+      const bestCamp = camps
+        .map(c => c.best_entry)
+        .filter(Boolean)
+        .sort((a, b) => (b.composite_score || 0) - (a.composite_score || 0))[0];
 
       const pills = [
-        ["green", bestPnr ? `Vivado 2022.2 Post-PnR Verified (${{receipts.length}} builds)` : "Verilator Cycle-Accurate · 0 Jitter"],
-        ["blue", `${{totalLiveTicks.toLocaleString()}} Real Binance Ticks · ${{totalLiveFills}} Shadow Fills`],
-        ["violet", camps.length ? `Codex Autopilot Verified (${{camps[0].total_iterations}} Iters)` : "Zero Private Deps"]
+        ["green", bestPnr ? `Vivado 2022.2 Post-PnR (${{receipts.length}} Routed Builds)` : "Verilator Cycle-Accurate · 0 Jitter"],
+        ["blue", `${{totalLiveTicks.toLocaleString()}} Live Binance Ticks (3 Pairs · ${{totalLiveFills}} Fills)`],
+        ["violet", camps.length ? `${{camps.length}} Real Codex Autopilot Campaigns · Inline 6-8-3 NN` : "Zero Private Deps"]
       ];
       document.getElementById("hero-provenance").innerHTML = pills.map(([cls, txt]) =>
         `<span class="pill ${{cls}}">${{txt}}</span>`
@@ -960,7 +965,7 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
         host.innerHTML = `<div class="card"><h2 class="card-title">${{t("evoTitle")}}</h2><p class="card-sub">${{t("evoNoData")}}</p></div>`;
         return;
       }}
-      const camp = camps[0];
+      const camp = camps[Math.min(SELECTED_CAMP_IDX, camps.length - 1)];
       const meta = camp.campaign || {{}};
       const iters = camp.iterations || [];
       if (SELECTED_ITER_IDX < 0 || SELECTED_ITER_IDX >= iters.length) {{
@@ -977,9 +982,18 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
               <h2 class="card-title">${{t("evoTitle")}}</h2>
               <p class="card-sub">${{t("evoSub")}}</p>
             </div>
-            <div class="pill-row">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${{camps.length > 1 ? `
+                <div class="seg-group">
+                  ${{camps.map((c, ci) => `
+                    <button class="seg-btn ${{ci === SELECTED_CAMP_IDX ? 'active' : ''}}"
+                      onclick="SELECTED_CAMP_IDX=${{ci}}; SELECTED_ITER_IDX=-1; renderEvolution();">
+                      ${{(c.campaign && c.campaign.campaign_id) || ('Campaign ' + (ci+1))}}
+                    </button>
+                  `).join("")}}
+                </div>
+              ` : ''}}
               <span class="pill violet">Agent: ${{meta.agent || 'codex'}}</span>
-              <span class="pill blue">Board: ${{meta.board_id || ''}}</span>
               <span class="pill green">Valid: ${{camp.valid_iterations}} / ${{camp.total_iterations}}</span>
             </div>
           </div>
@@ -1194,6 +1208,45 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       `;
     }}
 
+    function renderHeadToHeadSvg(h2hSess) {{
+      if (!h2hSess || !h2hSess.strategies || !h2hSess.strategies.length) return "";
+      const colors = ["#059669", "#2563eb", "#7c3aed", "#d97706", "#dc2626"];
+      const W = 980, H = 225, padL = 78, padR = 240, padT = 18, padB = 30;
+      const allPts = h2hSess.strategies.flatMap(s => s.equity_trace || []);
+      if (allPts.length < 2) return "";
+      const minE = Math.min(0, ...allPts.map(p => Number(p.mtm_pnl_usd || 0)));
+      const maxE = Math.max(0, ...allPts.map(p => Number(p.mtm_pnl_usd || 0)));
+      const spanE = Math.max(1.0, maxE - minE);
+      const maxT = Math.max(1.0, ...allPts.map(p => Number(p.dt_s || 0)));
+      const sx = dt => padL + (dt / maxT) * (W - padL - padR);
+      const sy = e => padT + (1 - (e - minE) / spanE) * (H - padT - padB);
+      const zeroY = sy(0);
+
+      const lines = h2hSess.strategies.map((st, idx) => {{
+        const c = colors[idx % colors.length];
+        const tr = st.equity_trace || [];
+        if (tr.length < 2) return "";
+        const d = tr.map((p, i) => `${{i === 0 ? 'M' : 'L'}} ${{sx(p.dt_s).toFixed(1)}} ${{sy(Number(p.mtm_pnl_usd || 0)).toFixed(1)}}`).join(" ");
+        const ly = padT + 14 + idx * 18;
+        return `
+          <path d="${{d}}" fill="none" stroke="${{c}}" stroke-width="${{idx === 0 ? 2.6 : 1.6}}" opacity="${{idx === 0 ? 1 : 0.78}}"/>
+          <rect x="${{W - padR + 12}}" y="${{ly - 7}}" width="10" height="3" fill="${{c}}"/>
+          <text x="${{W - padR + 26}}" y="${{ly - 2}}" fill="#18181b" font-family="monospace" font-size="10" font-weight="${{idx === 0 ? 700 : 500}}">${{st.strategy_id}} ($${{fmtSigned(st.net_pnl_usd, 1)}})</text>
+        `;
+      }}).join("");
+
+      return `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">
+          <line x1="${{padL}}" y1="${{zeroY.toFixed(1)}}" x2="${{W - padR}}" y2="${{zeroY.toFixed(1)}}" stroke="#a1a1aa" stroke-dasharray="3,3"/>
+          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{maxE.toFixed(0)}}</text>
+          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">$${{minE.toFixed(0)}}</text>
+          ${{lines}}
+          <text x="${{padL}}" y="${{H - 8}}" fill="#71717a" font-family="monospace" font-size="10">0s</text>
+          <text x="${{W - padR}}" y="${{H - 8}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">${{(maxT / 60).toFixed(1)}} min (${{h2hSess.ticks_replayed.toLocaleString()}} real ticks)</text>
+        </svg>
+      `;
+    }}
+
     function renderLive() {{
       const sessions = DATA.live_sessions || [];
       if (!sessions.length) {{
@@ -1206,8 +1259,50 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       const lk = t("liveKpis");
       const lh = t("liveHeaders");
       const recentFills = (cur.fills || []).slice(-25).reverse();
+      const h2hSessions = (DATA.head_to_head && DATA.head_to_head.sessions) || [];
+      const h2hCur = h2hSessions[Math.min(SELECTED_H2H_IDX, Math.max(0, h2hSessions.length - 1))];
 
       document.getElementById("sec-live").innerHTML = `
+        ${{h2hCur ? `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">${{LANG === "zh" ? "同盘面实盘对比：5 套 FPGA 策略在完全相同真实 Binance 逐笔流上的净值曲线" : "Apples-to-Apples Real Binance Head-to-Head: All 5 FPGA Strategies on Identical Live Streams"}}</h2>
+                <p class="card-sub">${{LANG === "zh" ? "将 5 套策略（含规则基线、内联 6-8-3 神经网络与 Codex 实盘进化版 autopilot_crypto_v3）回放在完全相同的真实 Binance 录制逐笔上，直观对比趋势行情与跨币种泛化表现。" : "Replays all 5 verified RTL strategies on identical recorded Binance BTCUSDT / ETHUSDT / SOLUSDT streams to benchmark trend resilience and zero-shot cross-asset generalization."}}</p>
+              </div>
+              <div class="seg-group">
+                ${{h2hSessions.map((hs, hi) => `
+                  <button class="seg-btn ${{hi === SELECTED_H2H_IDX ? 'active' : ''}}"
+                    onclick="SELECTED_H2H_IDX=${{hi}}; renderLive();">
+                    ${{hs.session_label.replace(' (Real Live Stream)', '')}}
+                  </button>
+                `).join("")}}
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);margin-bottom:12px;">
+              ${{renderHeadToHeadSvg(h2hCur)}}
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Strategy</th><th class="num">Fills (M/T)</th><th class="num">Risk Rejects</th><th class="num">End Inv</th><th class="num">Max |Inv|</th><th class="num">Net PnL (USD)</th><th class="num">Max DD (USD)</th></tr></thead>
+                <tbody>
+                  ${{h2hCur.strategies.map((r, i) => `
+                    <tr class="${{i === 0 ? 'highlight-row' : ''}}">
+                      <td class="mono" style="font-weight:700;">${{r.strategy_id}} ${{i === 0 ? '<span class="pill green" style="margin-left:4px;">#1</span>' : ''}}</td>
+                      <td class="num">${{r.maker_fills}} / ${{r.taker_fills}}</td>
+                      <td class="num">${{r.risk_rejections}}</td>
+                      <td class="num">${{r.final_inventory_lots > 0 ? '+' : ''}}${{r.final_inventory_lots}}</td>
+                      <td class="num">${{r.max_abs_inventory}}</td>
+                      <td class="num ${{r.net_pnl_usd >= 0 ? 'c-green' : 'c-red'}}" style="font-weight:700;">$${{fmtSigned(r.net_pnl_usd, 2)}}</td>
+                      <td class="num">$${{r.max_drawdown_usd.toFixed(2)}}</td>
+                    </tr>
+                  `).join("")}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}}
+
         <div class="card">
           <div class="card-head">
             <div>
@@ -1288,6 +1383,59 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
       `;
     }}
 
+    function renderParetoSvg(receipts) {{
+      if (!receipts || !receipts.length) return "";
+      const W = 980, H = 232, padL = 68, padR = 50, padT = 22, padB = 34;
+      const maxLut = Math.max(3200, ...receipts.map(r => r.lut_used)) * 1.12;
+      const maxT2t = Math.max(16, ...receipts.map(r => r.physical_t2t_ns)) * 1.15;
+      const sx = lut => padL + (lut / maxLut) * (W - padL - padR);
+      const sy = ns => padT + (1 - ns / maxT2t) * (H - padT - padB);
+
+      // Select 1 canonical representative label per strategy to prevent dense cluster overlap
+      const repByStrat = {{}};
+      for (const r of receipts) {{
+        const prev = repByStrat[r.strategy_id];
+        if (!prev || (r.timing_met && !prev.timing_met) || (r.timing_met === prev.timing_met && r.physical_t2t_ns < prev.physical_t2t_ns)) {{
+          repByStrat[r.strategy_id] = r;
+        }}
+      }}
+      const labelOffsets = {{
+        "autopilot_crypto_v3": [10, 4],
+        "autopilot_codex_v2": [10, -10],
+        "lob_nn_v1": [-10, -12],
+        "ofi_mm_v0": [-10, 18],
+        "ofi_mm_v1_fast": [-10, 18],
+      }};
+
+      const pts = receipts.map(r => {{
+        const cx = sx(r.lut_used), cy = sy(r.physical_t2t_ns);
+        const col = r.timing_met ? "#059669" : "#dc2626";
+        const isRep = repByStrat[r.strategy_id] && repByStrat[r.strategy_id].build_id === r.build_id;
+        const [ox, oy] = labelOffsets[r.strategy_id] || [10, -8];
+        const anchor = ox < 0 ? "end" : "start";
+        return `
+          <g>
+            <title>${{r.build_id}} · ${{r.fmax_mhz.toFixed(1)}} MHz · ${{r.physical_t2t_ns.toFixed(2)}} ns · ${{r.lut_used}} LUTs · ${{r.timing_met ? 'MET' : 'VIOLATED'}}</title>
+            <circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{isRep ? 6.5 : 4.5}}" fill="${{col}}" stroke="#fff" stroke-width="1.6" opacity="${{isRep ? 1 : 0.65}}"/>
+            ${{isRep ? `<text x="${{(cx + ox).toFixed(1)}}" y="${{(cy + oy).toFixed(1)}}" text-anchor="${{anchor}}" fill="${{col}}" font-family="monospace" font-size="10" font-weight="700">${{r.strategy_id}} (${{r.physical_t2t_ns.toFixed(2)}}ns · ${{r.lut_used}} LUT)</text>` : ''}}
+          </g>
+        `;
+      }}).join("");
+
+      return `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;display:block;">
+          <rect x="${{padL}}" y="${{sy(8.0).toFixed(1)}}" width="${{(sx(1200) - padL).toFixed(1)}}" height="${{(H - padB - sy(8.0)).toFixed(1)}}" fill="#ecfdf5" opacity="0.65"/>
+          <text x="${{padL + 8}}" y="${{H - padB - 8}}" fill="#059669" font-family="monospace" font-size="9.5" font-weight="700">PARETO OPTIMAL ZONE (&lt;1.2k LUT · &lt;8 ns)</text>
+          <line x1="${{padL}}" y1="${{padT}}" x2="${{padL}}" y2="${{H - padB}}" stroke="#d4d4d8"/>
+          <line x1="${{padL}}" y1="${{H - padB}}" x2="${{W - padR}}" y2="${{H - padB}}" stroke="#d4d4d8"/>
+          <text x="${{padL - 8}}" y="${{padT + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">${{maxT2t.toFixed(0)}}ns</text>
+          <text x="${{padL - 8}}" y="${{H - padB + 4}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">0ns</text>
+          <text x="${{W - padR}}" y="${{H - 8}}" text-anchor="end" fill="#71717a" font-family="monospace" font-size="10">Routed CLB LUTs (max ${{Math.round(maxLut)}}) · Green = MET · Red = Timing Violated</text>
+          ${{pts}}
+        </svg>
+      `;
+    }}
+
     function renderSilicon() {{
       const fc = DATA.frozen_contract;
       const rl = fc.risk_limits;
@@ -1309,6 +1457,10 @@ def render_tickforge_portal_html(payload: dict[str, Any]) -> str:
                 <p class="card-sub">${{t("pnrSub")}}</p>
               </div>
               <span class="pill green">AMD Vivado 2022.2 Routed Sign-Off</span>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--bg);margin-bottom:14px;">
+              <div class="mono" style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">Vivado 2022.2 Post-PnR Silicon Pareto Frontier: Routed Physical T2T (ns) vs CLB LUT Area</div>
+              ${{renderParetoSvg(receipts)}}
             </div>
             <div class="tbl-wrap">
               <table>

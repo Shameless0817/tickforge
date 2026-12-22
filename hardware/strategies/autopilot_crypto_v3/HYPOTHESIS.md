@@ -1,0 +1,1 @@
+A three-bit shift register drives a registered II=1 output, reversing the target after two adverse bid moves from saturation. A single 16-lot order reaches the unchanged position limit from flat, reducing the time spent partially exposed.

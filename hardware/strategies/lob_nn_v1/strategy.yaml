@@ -1,0 +1,14 @@
+strategy_id: lob_nn_v1
+name: "Inline Quantized Power-of-2 MLP LOB Predictor (6→8 ReLU→3 Logits, 0 DSP)"
+description: >
+  Synthesizable 3-stage pipelined inline neural network (+1 cycle frozen HardRiskGuard = 4 cycles T2T, 0 jitter, II=1, 0 DSP).
+  Extracts 6 real-time LOB microstructure features, evaluates a fully-unrolled shift-add quantized 6->8 ReLU->3 MLP
+  directly in the tick-to-trade critical path, and executes asymmetric directional retreat & inventory-aware quoting.
+board_profile: alveo_u280_hft
+golden_module: "hardware.strategies.lob_nn_v1.golden:LobNnV1Golden"
+params:
+  arch: "6-8-3 Shift-Add ReLU MLP"
+  quantization: "Ternary/Pow2 {-2,-1,0,+1,+2} (0 DSP)"
+  base_quote_qty: 6
+  backoff_ticks: 8
+  toxic_neuron_thresh: 24

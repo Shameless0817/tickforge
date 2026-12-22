@@ -1,0 +1,40 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -2,5 +2,5 @@
+     import tickforge_wire_pkg::*;
+ #(
+-    parameter int unsigned BASE_QUOTE_QTY = 4,
++    parameter int unsigned BASE_QUOTE_QTY = 8,
+     parameter int unsigned SOFT_POS_LIMIT = 16
+ ) (
+@@ -22,6 +22,6 @@
+     localparam int signed ROOM = $signed(SOFT_POS_LIMIT) - QTY;
+     logic [31:0] last_bid;
+-    // The number of low-order ones encodes the saturating score (0 to 6).
+-    logic [5:0] score, next_score;
++    // The number of low-order ones encodes the saturating score (0 to 4).
++    logic [3:0] score, next_score;
+     logic bullish, bearish;
+     logic signed [31:0] inventory;
+@@ -37,11 +37,11 @@
+         next_score = score;
+         if (last_bid != 0 && bid > last_bid)
+-            next_score = {score[4:0], 1'b1};
++            next_score = {score[2:0], 1'b1};
+         else if (bid < last_bid)
+-            next_score = {1'b0, score[5:1]};
++            next_score = {1'b0, score[3:1]};
+     end
+ 
+     // Decode the current move in parallel with the inventory checks.
+-    assign bullish = next_score[4];
++    assign bullish = next_score[2];
+     assign bearish = !next_score[1];
+     assign buy = (bullish && inventory <= ROOM) || (!bearish && inventory <= -QTY);
+@@ -52,5 +52,5 @@
+             pending <= 0;
+             last_bid <= 0;
+-            score <= 6'b000111;
++            score <= 4'd3;
+             inventory <= 0;
+             m_axis_order_tvalid <= 0;

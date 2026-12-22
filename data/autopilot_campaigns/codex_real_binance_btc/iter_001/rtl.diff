@@ -1,0 +1,48 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -1,18 +1,7 @@
+-// TickForge Seed Strategy #1: ofi_mm_v0
+-// Multi-level 4-depth LOB cache + Order Flow Imbalance (OFI) EMA + Avellaneda-Stoikov inventory skew
+-// + Toxic-flow CANCEL_ALL guard.
+-// Synthesizable SystemVerilog-2012, deterministic 3-cycle pipeline (+1 cycle HardRiskGuard = 4 cycles T2T, 0 jitter, II=1).
+ module strategy_core
+     import tickforge_wire_pkg::*;
+ #(
+-    parameter int unsigned OFI_SHIFT         = 4,
+-    parameter int unsigned MAX_SKEW_TICKS    = 4,
+-    parameter int unsigned INV_GAMMA_NUM     = 1,
+-    parameter int unsigned INV_GAMMA_SHIFT   = 4,
+-    parameter int unsigned HALF_SPREAD_TICKS = 1,
+-    parameter int unsigned MIN_SPREAD_TICKS  = 1,
+-    parameter int unsigned BASE_QUOTE_QTY    = 5,
+-    parameter int unsigned TOXIC_OFI_THRESH  = 65,
+-    parameter int unsigned SOFT_POS_LIMIT    = 80
++    parameter int unsigned BASE_QUOTE_QTY = 4,
++    parameter int unsigned SOFT_POS_LIMIT = 16
+ ) (
+     input  logic         clk,
+@@ -33,361 +22,52 @@
+     assign s_axis_tick_tready = pipe_en;
+ 
+-    // -------------------------------------------------------------------------
+-    // Stage 0 -> Stage 1: On-chip 4-Level LOB Cache + OFI EMA + Inventory State
+-    // -------------------------------------------------------------------------
+-    logic [31:0] lob_bid_px  [0:3];
+-    logic [31:0] lob_bid_qty [0:3];
+-    logic [31:0] lob_ask_px  [0:3];
+-    logic [31:0] lob_ask_qty [0:3];
+-    logic        book_valid_q;
+-    logic signed [31:0] inventory_q;
+-    logic signed [31:0] ofi_ema_q;
++    localparam int signed QTY = $signed(BASE_QUOTE_QTY);
++    localparam int signed ROOM = $signed(SOFT_POS_LIMIT) - QTY;
++    logic [31:0] last_bid;
++    logic [2:0] score;
++    logic signed [31:0] inventory;
++    logic [31:0] bid, ask;
++    logic snapshot, buy, sell, pending;
+ 
+-    // Decode incoming 256-bit TickMsg
+-    logic [63:0] in_ts;
+-    logic [31:0] in_seq;
+-    logic [15:0] in_sym;

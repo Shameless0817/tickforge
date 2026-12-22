@@ -1,0 +1,10 @@
+strategy_id: autopilot_crypto_v3
+name: "L1 price momentum with bounded inventory"
+description: >
+  A three-bit shift register tracks distinct bid moves. After the first move,
+  target either long or short exposure in 16-lot clips.
+board_profile: alveo_u280_hft
+golden_module: "hardware.strategies.autopilot_crypto_v3.golden:OfiMmV0Golden"
+params:
+  base_quote_qty: 16
+  soft_pos_limit: 16

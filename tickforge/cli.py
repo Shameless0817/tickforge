@@ -302,6 +302,7 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
         script_cmd=args.script_cmd,
         run_vivado=args.use_vivado,
         dataset_seed=args.seed,
+        ticks_file=Path(args.ticks_file).resolve() if args.ticks_file else None,
     )
     traj = run_autopilot_campaign(
         cfg,
@@ -444,6 +445,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ap.add_argument("--iterations", type=int, default=1)
     p_ap.add_argument("--eval-only", action="store_true")
     p_ap.add_argument("--use-vivado", action="store_true")
+    p_ap.add_argument("--ticks-file", default=None, help="Optional real recorded .tfbin stream for Autopilot optimization")
     p_ap.add_argument("--seed", type=int, default=20261221)
     p_ap.set_defaults(func=_cmd_autopilot)
 

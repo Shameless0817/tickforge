@@ -1,0 +1,1165 @@
+{
+  "mode": "live_ws",
+  "venue": "binance-vision",
+  "symbol": "SOLUSDT",
+  "tick_size": 0.01,
+  "lot_size": 1.0,
+  "started_at_utc": "2026-12-21T16:11:32Z",
+  "finished_at_utc": "2026-12-21T16:26:42Z",
+  "strategy_id": "autopilot_codex_v2",
+  "board_id": "alveo_u280_hft",
+  "fpga_t2t_ns": 6.667,
+  "ticks_processed": 70056,
+  "orders_submitted": 26238,
+  "risk_rejections": 0,
+  "maker_fills": 3,
+  "taker_fills": 0,
+  "total_volume_base": 17.0,
+  "final_inventory_lots": -1,
+  "final_mid_usd": 57.675,
+  "net_pnl_ticks": -16.14,
+  "net_pnl_usd": -0.1614,
+  "max_drawdown_usd": 1.0842,
+  "elapsed_seconds": 909.581,
+  "verilator_audit": {
+    "passed": true,
+    "frozen_contract_ok": true,
+    "lint_ok": true,
+    "bit_exact_ok": true,
+    "backpressure_passed": true,
+    "reset_torture_passed": true,
+    "kill_switch_passed": true,
+    "ticks_total": 2000,
+    "orders_emitted": 577,
+    "total_cycles": 2031,
+    "latency_min_cycles": 2,
+    "latency_p50_cycles": 2,
+    "latency_p99_cycles": 2,
+    "latency_p999_cycles": 2,
+    "latency_max_cycles": 2,
+    "jitter_cycles": 0,
+    "hw_final_net_pos": 0,
+    "hw_final_ref_mid": 5772,
+    "hw_risk_reject_cnt": 0,
+    "rtl_audit": {
+      "inferred_latches": 0,
+      "comb_loops_or_multidriven": 0,
+      "blocking_in_seq": 0,
+      "width_or_lint_warnings": 0,
+      "vivado_critical_warnings": 0,
+      "backpressure_passed": true,
+      "reset_torture_passed": true
+    },
+    "first_mismatch": "",
+    "errors": []
+  },
+  "latency_sweep": [
+    {
+      "label": "FPGA (Verified RTL)",
+      "compute_latency_ns": 6.67,
+      "total_reaction_ns": 30007,
+      "net_pnl_ticks": 0.0,
+      "sharpe_ratio": 0.0,
+      "toxic_fill_rate": 0.0,
+      "cancel_win_rate": 1.0,
+      "maker_fills": 0
+    },
+    {
+      "label": "FPGA (2x Slower)",
+      "compute_latency_ns": 46.67,
+      "total_reaction_ns": 30047,
+      "net_pnl_ticks": 0.0,
+      "sharpe_ratio": 0.0,
+      "toxic_fill_rate": 0.0,
+      "cancel_win_rate": 1.0,
+      "maker_fills": 0
+    },
+    {
+      "label": "Kernel-Bypass C++ (1.5 us)",
+      "compute_latency_ns": 1500.0,
+      "total_reaction_ns": 31500,
+      "net_pnl_ticks": 0.0,
+      "sharpe_ratio": 0.0,
+      "toxic_fill_rate": 0.0,
+      "cancel_win_rate": 1.0,
+      "maker_fills": 0
+    },
+    {
+      "label": "Standard CPU Stack (25 us)",
+      "compute_latency_ns": 25000.0,
+      "total_reaction_ns": 55000,
+      "net_pnl_ticks": 0.0,
+      "sharpe_ratio": 0.0,
+      "toxic_fill_rate": 0.0,
+      "cancel_win_rate": 1.0,
+      "maker_fills": 0
+    }
+  ],
+  "equity_trace": [
+    {
+      "dt_s": 0.0,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 5.5,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 9.86,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 16.0,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 22.9,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 28.0,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 33.6,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 39.9,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 44.6,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 50.2,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 56.3,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 63.5,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 70.3,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 77.11,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 83.0,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 89.69,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 94.0,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 98.51,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 103.5,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 108.1,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 112.21,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 116.7,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 121.7,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 127.73,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 133.4,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 138.05,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 144.18,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 147.0,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 154.47,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 160.0,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 165.2,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 172.8,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 180.9,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 187.0,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 192.8,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 200.5,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 206.97,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0,
+      "inventory_lots": 0
+    },
+    {
+      "dt_s": 210.81,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 214.4,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": -0.0336,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 218.0,
+      "mid_usd": 57.805,
+      "mtm_pnl_usd": 0.2064,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 221.8,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 227.2,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": -0.0336,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 231.2,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 236.19,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": -0.0336,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 240.6,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 246.5,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1936,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 254.9,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1936,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 262.0,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1936,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 268.0,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1936,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 272.7,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 279.0,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 286.8,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.1136,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 290.79,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 295.81,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1264,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 301.8,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1264,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 307.2,
+      "mid_usd": 57.805,
+      "mtm_pnl_usd": 0.2064,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 312.0,
+      "mid_usd": 57.825,
+      "mtm_pnl_usd": 0.3664,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 316.2,
+      "mid_usd": 57.835,
+      "mtm_pnl_usd": 0.4464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 321.1,
+      "mid_usd": 57.835,
+      "mtm_pnl_usd": 0.4464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 325.7,
+      "mid_usd": 57.845,
+      "mtm_pnl_usd": 0.5264,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 328.75,
+      "mid_usd": 57.825,
+      "mtm_pnl_usd": 0.3664,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 332.81,
+      "mid_usd": 57.815,
+      "mtm_pnl_usd": 0.2864,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 338.71,
+      "mid_usd": 57.815,
+      "mtm_pnl_usd": 0.2864,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 343.54,
+      "mid_usd": 57.825,
+      "mtm_pnl_usd": 0.3664,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 348.99,
+      "mid_usd": 57.835,
+      "mtm_pnl_usd": 0.4464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 354.0,
+      "mid_usd": 57.825,
+      "mtm_pnl_usd": 0.3664,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 359.7,
+      "mid_usd": 57.835,
+      "mtm_pnl_usd": 0.4464,
+      "inventory_lots": 8
+    },
+    {
+      "dt_s": 364.5,
+      "mid_usd": 57.815,
+      "mtm_pnl_usd": 0.2922,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 368.4,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1522,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 373.2,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1522,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 377.1,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 382.31,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 387.11,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 391.03,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 394.8,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 398.2,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 401.5,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 404.87,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 408.9,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 413.7,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 416.04,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 421.4,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 426.0,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 430.3,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 435.6,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 440.3,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.4778,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 446.7,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 450.59,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.4778,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 453.7,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 461.5,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 465.4,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 471.6,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 478.1,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 483.2,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 488.51,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 493.81,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 502.51,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 505.6,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 511.3,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 514.54,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 518.34,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.4778,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 522.6,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 528.6,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 533.96,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 538.4,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 545.95,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 552.97,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 556.72,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 562.22,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 569.2,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 574.4,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 579.18,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 582.9,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.4778,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 587.81,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 593.4,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 598.71,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.4778,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 605.16,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 609.29,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 615.58,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 620.6,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 625.65,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 629.8,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.3378,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 634.32,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 637.75,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 642.27,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.4078,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 644.9,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 650.9,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2678,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 655.39,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 659.8,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 663.4,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 668.9,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 674.7,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 679.2,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 683.6,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 689.18,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 694.4,
+      "mid_usd": 57.765,
+      "mtm_pnl_usd": -0.0578,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 699.5,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 704.5,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 707.6,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 711.11,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 716.5,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 722.9,
+      "mid_usd": 57.785,
+      "mtm_pnl_usd": 0.0822,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 727.8,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1522,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 732.7,
+      "mid_usd": 57.795,
+      "mtm_pnl_usd": 0.1522,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 737.0,
+      "mid_usd": 57.775,
+      "mtm_pnl_usd": 0.0122,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 740.5,
+      "mid_usd": 57.755,
+      "mtm_pnl_usd": -0.1278,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 745.6,
+      "mid_usd": 57.745,
+      "mtm_pnl_usd": -0.1978,
+      "inventory_lots": 7
+    },
+    {
+      "dt_s": 749.7,
+      "mid_usd": 57.735,
+      "mtm_pnl_usd": -0.2214,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 754.8,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 759.2,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.2014,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 764.9,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 770.6,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 776.9,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 783.1,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 790.9,
+      "mid_usd": 57.725,
+      "mtm_pnl_usd": -0.2114,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 796.32,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.2014,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 803.01,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.2014,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 808.7,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.2014,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 814.3,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.1914,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 818.7,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.1914,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 823.4,
+      "mid_usd": 57.715,
+      "mtm_pnl_usd": -0.2014,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 827.31,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 832.3,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 836.5,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 841.1,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 845.8,
+      "mid_usd": 57.695,
+      "mtm_pnl_usd": -0.1814,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 850.7,
+      "mid_usd": 57.695,
+      "mtm_pnl_usd": -0.1814,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 857.8,
+      "mid_usd": 57.695,
+      "mtm_pnl_usd": -0.1814,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 861.5,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.1914,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 866.26,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.1914,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 871.49,
+      "mid_usd": 57.705,
+      "mtm_pnl_usd": -0.1914,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 875.29,
+      "mid_usd": 57.695,
+      "mtm_pnl_usd": -0.1814,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 879.79,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 885.3,
+      "mid_usd": 57.685,
+      "mtm_pnl_usd": -0.1714,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 891.81,
+      "mid_usd": 57.675,
+      "mtm_pnl_usd": -0.1614,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 898.1,
+      "mid_usd": 57.675,
+      "mtm_pnl_usd": -0.1614,
+      "inventory_lots": -1
+    },
+    {
+      "dt_s": 899.1,
+      "mid_usd": 57.675,
+      "mtm_pnl_usd": -0.1614,
+      "inventory_lots": -1
+    }
+  ],
+  "ticks_bin_path": "data/live_sessions/binance_solusdt/ticks.tfbin",
+  "trades_jsonl_path": "data/live_sessions/binance_solusdt/paper_trades.jsonl",
+  "summary_json_path": "data/live_sessions/binance_solusdt/paper_summary.json"
+}

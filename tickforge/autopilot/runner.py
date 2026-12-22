@@ -59,6 +59,7 @@ class AutopilotConfig:
     run_vivado: bool = False
     include_heldout: bool = True
     dataset_seed: int = 20261221
+    ticks_file: Path | None = None
     agent_timeout_seconds: float = 240.0
 
 
@@ -260,8 +261,10 @@ def build_agent_feedback_prompt(
     verilator: VerilatorRunResult | None,
     iteration: int,
     history: list[dict[str, Any]] | None = None,
+    ticks_file: Path | None = None,
 ) -> str:
     """Build sanitized Hardware + Financial feedback prompt (NEVER leaks sealed_heldout metrics or ticks)."""
+    ticks_flag = f" --ticks-file {ticks_file}" if ticks_file is not None else ""
     sanitized_history = [
         {
             "iter": h["iteration"],
@@ -301,7 +304,7 @@ def build_agent_feedback_prompt(
         "4. Write a concise 1-2 sentence explanation of THIS iteration's hardware+alpha change into "
         f"{strategy_dir / 'HYPOTHESIS.md'}.\n"
         "5. Before finishing, ALWAYS self-verify with:\n"
-        f"   uv run tickforge evaluate --strategy-dir {strategy_dir} --board {board_yaml} --no-heldout --json\n"
+        f"   uv run tickforge evaluate --strategy-dir {strategy_dir} --board {board_yaml}{ticks_flag} --no-heldout --json\n"
         "   and fix any Verilator lint or bit-exact mismatch before exiting!\n"
         "6. Optimize BOTH hardware pipeline latency (fewer cycles, 0 jitter) AND out-of-sample Val Sharpe/PnL & low MaxDD without overfitting Train.\n"
         f"Latest sanitized diagnostics (sealed_heldout is strictly hidden):\n{json.dumps(sanitized, indent=2)}\n"
@@ -378,6 +381,7 @@ def run_autopilot_iteration(
         run_vivado=cfg.run_vivado,
         include_heldout=cfg.include_heldout,
         dataset_seed=cfg.dataset_seed,
+        ticks_file=cfg.ticks_file,
     )
 
     agent_rc: int | None = None
@@ -390,6 +394,7 @@ def run_autopilot_iteration(
             verilator=verilator_res,
             iteration=iteration,
             history=ledger.read_all(),
+            ticks_file=cfg.ticks_file,
         )
         driver = create_agent_driver(
             AgentDriverConfig(
@@ -425,6 +430,7 @@ def run_autopilot_iteration(
             run_vivado=cfg.run_vivado,
             include_heldout=cfg.include_heldout,
             dataset_seed=cfg.dataset_seed,
+            ticks_file=cfg.ticks_file,
         )
 
     after_rtl = rtl_path.read_text(encoding="utf-8") if rtl_path.is_file() else ""

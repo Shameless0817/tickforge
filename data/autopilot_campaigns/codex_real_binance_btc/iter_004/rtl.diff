@@ -1,0 +1,48 @@
+--- a/rtl/strategy_core.sv
++++ b/rtl/strategy_core.sv
+@@ -2,5 +2,5 @@
+     import tickforge_wire_pkg::*;
+ #(
+-    parameter int unsigned BASE_QUOTE_QTY = 8,
++    parameter int unsigned BASE_QUOTE_QTY = 16,
+     parameter int unsigned SOFT_POS_LIMIT = 16
+ ) (
+@@ -19,10 +19,9 @@
+     assign s_axis_tick_tready = !m_axis_order_tvalid || m_axis_order_tready;
+ 
+-    localparam int signed QTY = $signed(BASE_QUOTE_QTY);
+-    localparam int signed ROOM = $signed(SOFT_POS_LIMIT) - QTY;
++    localparam int signed ROOM = $signed(SOFT_POS_LIMIT) - $signed(BASE_QUOTE_QTY);
+     logic [31:0] last_bid;
+-    // The number of low-order ones encodes the saturating score (0 to 4).
+-    logic [3:0] score, next_score;
+-    logic bullish, bearish;
++    // The number of low-order ones encodes the saturating score (0 to 3).
++    logic [2:0] score, next_score;
++    logic bullish, bearish, active;
+     logic signed [31:0] inventory;
+     logic [31:0] bid, ask;
+@@ -37,20 +36,22 @@
+         next_score = score;
+         if (last_bid != 0 && bid > last_bid)
+-            next_score = {score[2:0], 1'b1};
++            next_score = {score[1:0], 1'b1};
+         else if (bid < last_bid)
+-            next_score = {1'b0, score[3:1]};
++            next_score = {1'b0, score[2:1]};
+     end
+ 
+-    // Decode the current move in parallel with the inventory checks.
+-    assign bullish = next_score[2];
+-    assign bearish = !next_score[1];
+-    assign buy = (bullish && inventory <= ROOM) || (!bearish && inventory <= -QTY);
+-    assign sell = (bearish && inventory >= -ROOM) || (!bullish && inventory >= QTY);
++    // Stay flat until the first price change. From either saturated end,
++    // two opposing moves flip the middle bit and reverse the target.
++    assign bullish = next_score[1];
++    assign bearish = !next_score[1] && (active || !next_score[0]);
++    assign buy = bullish && inventory <= ROOM;
++    assign sell = bearish && inventory >= -ROOM;
+ 
+     always_ff @(posedge clk) begin
+         if (!rst_n) begin

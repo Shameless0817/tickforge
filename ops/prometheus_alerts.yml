@@ -1,0 +1,45 @@
+# Load with rule_files in Prometheus. Scrape 127.0.0.1:<metrics-port>/metrics with job "tickforge".
+# Each alert name is explained in docs/RUNBOOK.md.
+groups:
+  - name: tickforge-gateway
+    rules:
+      - alert: GatewayDown
+        expr: up{job="tickforge"} == 0 or absent(up{job="tickforge"})
+        for: 15s
+        labels: {severity: page}
+        annotations: {summary: "Gateway metrics are unreachable; check for open orders at the venue"}
+      - alert: GatewayFrozen
+        expr: time() - tickforge_heartbeat_timestamp_seconds > 10
+        labels: {severity: page}
+        annotations: {summary: "Process answers but its maintenance loop has stopped"}
+      - alert: TradingHalted
+        expr: tickforge_halted == 1
+        labels: {severity: page}
+        annotations: {summary: "Kill switch or automatic halt is latched"}
+      - alert: DailyLossNearLimit
+        expr: tickforge_day_loss_usdt > 0.7 * tickforge_daily_loss_limit_usdt
+        labels: {severity: page}
+        annotations: {summary: "Loss since the day opened is above 70% of the limit"}
+      - alert: MarketDataSlow
+        expr: tickforge_market_age_seconds > 1 and tickforge_halted == 0
+        for: 5s
+        labels: {severity: warn}
+        annotations: {summary: "Best quotes are over 1 s old; orders are refused at 2 s"}
+      - alert: RejectionBurst
+        expr: rate(tickforge_risk_rejections_total[1m]) > 1
+        for: 1m
+        labels: {severity: warn}
+        annotations: {summary: "The strategy keeps asking for orders that risk refuses"}
+      - alert: NewGatewayAlert
+        expr: increase(tickforge_alerts_total[2m]) > 0
+        labels: {severity: warn}
+        annotations: {summary: "Read the JSON alert code on stderr and look it up in the runbook"}
+      - alert: SlowAcknowledgements
+        expr: rate(tickforge_ack_latency_seconds_sum[5m]) / rate(tickforge_ack_latency_seconds_count[5m]) > 1
+        for: 5m
+        labels: {severity: warn}
+        annotations: {summary: "Venue acknowledgements average over 1 s"}
+      - alert: ReconciliationStalled
+        expr: increase(tickforge_reconciliations_total[3m]) == 0 and tickforge_halted == 0
+        labels: {severity: page}
+        annotations: {summary: "No successful comparison with the venue for 3 minutes"}

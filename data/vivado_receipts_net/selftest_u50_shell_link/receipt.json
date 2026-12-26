@@ -1,0 +1,39 @@
+{
+  "build_id": "selftest_u50_shell_link",
+  "design": "tickforge_selftest in the U50 shell",
+  "platform": "xilinx_u50_gen3x16_xdma_5_202210_1",
+  "eda_tool": "AMD Vitis and Vivado 2022.2, v++ --link --target hw",
+  "target_clock_mhz": 156.25,
+  "finished": "2026-12-25T13:30:21+08:00",
+  "timing_met": true,
+  "period_ns": 6.4,
+  "wns_ns": 0.055,
+  "whs_ns": 0.009,
+  "failing_setup_endpoints": 0,
+  "failing_hold_endpoints": 0,
+  "routing_errors": 0,
+  "total_setup_endpoints": 480270,
+  "kernel_wns_ns": 0.185,
+  "kernel_whs_ns": 0.01,
+  "kernel_lut": 26321,
+  "kernel_ff": 19672,
+  "kernel_bram36": 63,
+  "kernel_dsp": 4,
+  "kernel_clock": {
+    "reference": "the card's fixed 100 MHz",
+    "multiply": 9.375,
+    "divide": 6.0
+  },
+  "shell_clocks_mhz": {
+    "hbm_aclk": 450,
+    "KERNEL_CLK": 500,
+    "DATA_CLK": 300
+  },
+  "estimated_total_power_w": 29.937,
+  "image_produced": true,
+  "xclbin_uuid": "ed4556fd-ba3c-6ade-2c25-5c3f80e79417",
+  "xclbin_sha256": "0ed42f4e30731e53f91baccd21b5ddda2b8c3927fa998cb60a10abc133a548a1",
+  "rtl_sha256": "dc1b4b6d585535c2c9aa046d6cbe61e0a207fc55c9884c4abba91990b02ce0ec",
+  "loaded_on_a_card": true,
+  "note": "Worst setup path of the whole design is in the vendor's PCIe block. rtl_sha256 is the self-test's source identity from gen_config.py, also readable from the kernel."
+}

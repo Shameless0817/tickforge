@@ -17,13 +17,16 @@ from tickforge.autopilot.runner import (
     run_autopilot_campaign,
     run_autopilot_iteration,
 )
+from tickforge.exchange.fees import SYNTHETIC_FLAT, FeeSchedule, custom
 from tickforge.exchange.simulator import run_latency_sweep
+from tickforge.execution.cli import add_gateway_parser
 from tickforge.hardware.eda_bridge import load_board_profile, run_vivado_ooc_synth
 from tickforge.live.feeds import CryptoFeedConfig
 from tickforge.live.paper_trader import PaperFillEvent, PaperSessionConfig, run_paper_trading_session
 from tickforge.live.recorder import record_live_stream
 from tickforge.protocol.adapters import generate_dataset_splits
 from tickforge.risk.guard import RiskLimits, generate_frozen_manifest, verify_frozen_contract
+from tickforge.risk.guard_v2 import verify_frozen_contract_v2
 from tickforge.visualizer.site_builder import export_static_site
 
 console = Console()
@@ -48,7 +51,27 @@ def _cmd_verify_frozen(args: argparse.Namespace) -> int:
     frozen_dir = Path(args.frozen_dir).resolve()
     verified = verify_frozen_contract(frozen_dir)
     console.print(f"[green]PASS[/green] SHA-256 frozen shell & hard risk guard verified ({len(verified)} files).")
+    v2_dir = frozen_dir.parent / "frozen_v2"
+    if v2_dir.is_dir():
+        verified = verify_frozen_contract_v2(v2_dir)
+        console.print(f"[green]PASS[/green] SHA-256 risk guard v2 verified ({len(verified)} files).")
     return 0
+
+
+def _add_fee_args(parser: argparse.ArgumentParser, default: str) -> None:
+    parser.add_argument("--maker-bps", type=float, default=None, help=f"Account maker fee in basis points (default: {default})")
+    parser.add_argument("--taker-bps", type=float, default=None, help="Account taker fee in basis points; give both or neither")
+
+
+def _fees(args: argparse.Namespace) -> FeeSchedule | None:
+    if args.maker_bps is None and args.taker_bps is None:
+        return None
+    if args.maker_bps is None or args.taker_bps is None:
+        raise SystemExit("give both --maker-bps and --taker-bps, or neither")
+    try:
+        return custom(args.maker_bps, args.taker_bps)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
 
 
 def _cmd_evaluate(args: argparse.Namespace) -> int:
@@ -71,6 +94,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         include_heldout=not args.no_heldout,
         dataset_seed=args.seed,
         ticks_file=ticks_file,
+        fees=_fees(args),
     )
 
     if args.json:
@@ -213,6 +237,7 @@ def _cmd_paper(args: argparse.Namespace) -> int:
         max_ticks=args.max_ticks,
         verify_rtl=not args.skip_rtl_audit,
         crypto_link_oneway_ns=args.link_ns,
+        fees=_fees(args),
     )
 
     def _log_fill(ev: PaperFillEvent) -> None:
@@ -267,6 +292,7 @@ def _cmd_latency_sweep(args: argparse.Namespace) -> int:
         fpga_t2t_ns=args.fpga_ns,
         link_oneway_ns=args.link_ns,
         risk_limits=risk_limits,
+        fees=_fees(args) or SYNTHETIC_FLAT,
     )
     print(json.dumps([p.to_dict() for p in points], indent=2))
     return 0
@@ -303,6 +329,7 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
         run_vivado=args.use_vivado,
         dataset_seed=args.seed,
         ticks_file=Path(args.ticks_file).resolve() if args.ticks_file else None,
+        fees=_fees(args),
     )
     traj = run_autopilot_campaign(
         cfg,
@@ -363,7 +390,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lock.add_argument("--frozen-dir", default=str(root / "hardware" / "frozen"))
     p_lock.set_defaults(func=_cmd_lock_frozen)
 
-    p_ver = sub.add_parser("verify-frozen", help="Verify SHA-256 lock on hardware/frozen/")
+    p_ver = sub.add_parser("verify-frozen", help="Verify SHA-256 locks on hardware/frozen/ and hardware/frozen_v2/")
     p_ver.add_argument("--frozen-dir", default=str(root / "hardware" / "frozen"))
     p_ver.set_defaults(func=_cmd_verify_frozen)
 
@@ -378,6 +405,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--no-heldout", action="store_true")
     p_ev.add_argument("--seed", type=int, default=20261221)
     p_ev.add_argument("--json", action="store_true")
+    _add_fee_args(p_ev, "10 on recorded data, a small flat charge on synthetic data")
     p_ev.set_defaults(func=_cmd_evaluate)
 
     p_rec = sub.add_parser("record", help="Record live Crypto WebSocket market data (Binance / OKX) to 256-bit .tfbin")
@@ -412,6 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pap.add_argument("--verbose-fills", action="store_true")
     p_pap.add_argument("--out-dir", default=str(root / ".tickforge_runs" / "paper_session"))
     p_pap.add_argument("--json", action="store_true")
+    _add_fee_args(p_pap, "10 on spot, 2 maker and 5 taker on perpetuals")
     p_pap.set_defaults(func=_cmd_paper)
 
     p_sw = sub.add_parser("latency-sweep", help="Measure strategy PnL sensitivity from FPGA ns to CPU us")
@@ -422,6 +451,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sw.add_argument("--fpga-ns", type=float, default=16.0)
     p_sw.add_argument("--link-ns", type=float, default=120.0)
     p_sw.add_argument("--seed", type=int, default=20261221)
+    _add_fee_args(p_sw, "a small flat charge, since the data is synthetic")
     p_sw.set_defaults(func=_cmd_latency_sweep)
 
     p_ooc = sub.add_parser("synth-ooc", help="Generate HWForge Vivado OOC Tcl and run synthesis")
@@ -447,6 +477,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ap.add_argument("--use-vivado", action="store_true")
     p_ap.add_argument("--ticks-file", default=None, help="Optional real recorded .tfbin stream for Autopilot optimization")
     p_ap.add_argument("--seed", type=int, default=20261221)
+    _add_fee_args(p_ap, "10 on recorded data, a small flat charge on synthetic data")
     p_ap.set_defaults(func=_cmd_autopilot)
 
     p_exp = sub.add_parser("export-site", help="Export static interactive TickForge showcase portal (site/index.html)")
@@ -462,6 +493,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_srv.add_argument("--port", type=int, default=18910)
     p_srv.set_defaults(func=_cmd_serve_site)
 
+    add_gateway_parser(sub)
     return p
 
 

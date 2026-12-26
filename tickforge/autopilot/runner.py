@@ -26,6 +26,7 @@ import yaml
 
 from tickforge._hwforge_compat import AgentDriverConfig, create_agent_driver
 from tickforge.autopilot.ledger import ExperimentLedger, LedgerEntry, hash_strategy_tree
+from tickforge.exchange.fees import CRYPTO_SPOT_BASE, SYNTHETIC_FLAT, FeeSchedule
 from tickforge.exchange.simulator import (
     ExchangeSimConfig,
     StrategyProtocol,
@@ -60,6 +61,7 @@ class AutopilotConfig:
     include_heldout: bool = True
     dataset_seed: int = 20261221
     ticks_file: Path | None = None
+    fees: FeeSchedule | None = None  # None: see default_fees
     agent_timeout_seconds: float = 240.0
 
 
@@ -108,6 +110,11 @@ def _load_or_generate_splits(
     }
 
 
+def default_fees(ticks_file: Path | None) -> FeeSchedule:
+    """Recorded market data pays real fees; only the generated market uses its flat charge."""
+    return SYNTHETIC_FLAT if ticks_file is None else CRYPTO_SPOT_BASE
+
+
 def evaluate_strategy_once(
     *,
     repo_root: Path,
@@ -119,6 +126,7 @@ def evaluate_strategy_once(
     include_heldout: bool = True,
     dataset_seed: int = 20261221,
     ticks_file: Path | None = None,
+    fees: FeeSchedule | None = None,
 ) -> tuple[str, CoDesignScorecard, EdaSynthesisResult]:
     """Run one complete hardware + latency-aware financial evaluation cycle."""
     sid, card, eda, _ = _evaluate_strategy_detailed(
@@ -131,6 +139,7 @@ def evaluate_strategy_once(
         include_heldout=include_heldout,
         dataset_seed=dataset_seed,
         ticks_file=ticks_file,
+        fees=fees,
     )
     return sid, card, eda
 
@@ -146,6 +155,8 @@ def _evaluate_strategy_detailed(
     include_heldout: bool = True,
     dataset_seed: int = 20261221,
     ticks_file: Path | None = None,
+    fees: FeeSchedule | None = None,
+    score_on_heldout: bool = True,
 ) -> tuple[str, CoDesignScorecard, EdaSynthesisResult, VerilatorRunResult]:
     frozen_dir = repo_root / "hardware" / "frozen"
     tb_cpp = repo_root / "hardware" / "sim" / "tb_t2t_verilator.cpp"
@@ -185,7 +196,9 @@ def _evaluate_strategy_detailed(
     p999_cyc = max(1, verilator_res.latency_p999_cycles)
     t2t_ns = compute_physical_latency_ns(p999_cyc, fmax)
 
+    fees = fees or default_fees(ticks_file)
     sim_cfg = ExchangeSimConfig(
+        fees=fees,
         compute_latency_ns=t2t_ns,
         link_oneway_ns=board.estimated_mac_phy_oneway_ns,
     )
@@ -202,6 +215,7 @@ def _evaluate_strategy_detailed(
         fpga_t2t_ns=t2t_ns,
         link_oneway_ns=board.estimated_mac_phy_oneway_ns,
         risk_limits=risk_limits,
+        fees=fees,
     )
 
     scorecard = evaluate_codesign_candidate(
@@ -210,6 +224,7 @@ def _evaluate_strategy_detailed(
         train_sim=train_sim,
         val_sim=val_sim,
         heldout_sim=heldout_sim,
+        score_on_heldout=score_on_heldout,
         latency_sweep=sweep,
     )
     return strategy_id, scorecard, eda_res, verilator_res
@@ -262,9 +277,12 @@ def build_agent_feedback_prompt(
     iteration: int,
     history: list[dict[str, Any]] | None = None,
     ticks_file: Path | None = None,
+    fees: FeeSchedule | None = None,
 ) -> str:
     """Build sanitized Hardware + Financial feedback prompt (NEVER leaks sealed_heldout metrics or ticks)."""
     ticks_flag = f" --ticks-file {ticks_file}" if ticks_file is not None else ""
+    if fees is not None:
+        ticks_flag += f" --maker-bps {fees.maker_bps:g} --taker-bps {fees.taker_bps:g}"
     sanitized_history = [
         {
             "iter": h["iteration"],
@@ -292,6 +310,7 @@ def build_agent_feedback_prompt(
         "fpga_vs_cpu_pnl_advantage_ticks": round(scorecard.fpga_vs_cpu_pnl_advantage_ticks, 2),
         "overfit_warning": scorecard.overfit_warning,
         "scores": scorecard.to_dict()["scores"],
+        "fees": (fees or default_fees(ticks_file)).to_dict(),
         "prior_iterations": sanitized_history,
     }
     return (
@@ -306,7 +325,7 @@ def build_agent_feedback_prompt(
         "5. Before finishing, ALWAYS self-verify with:\n"
         f"   uv run tickforge evaluate --strategy-dir {strategy_dir} --board {board_yaml}{ticks_flag} --no-heldout --json\n"
         "   and fix any Verilator lint or bit-exact mismatch before exiting!\n"
-        "6. Optimize BOTH hardware pipeline latency (fewer cycles, 0 jitter) AND out-of-sample Val Sharpe/PnL & low MaxDD without overfitting Train.\n"
+        "6. Optimize BOTH hardware pipeline latency (fewer cycles, 0 jitter) AND out-of-sample Val Sharpe/PnL & low MaxDD without overfitting Train. PnL is after the fees below; a strategy that loses money on Val gets no financial score.\n"
         f"Latest sanitized diagnostics (sealed_heldout is strictly hidden):\n{json.dumps(sanitized, indent=2)}\n"
     )
 
@@ -382,6 +401,9 @@ def run_autopilot_iteration(
         include_heldout=cfg.include_heldout,
         dataset_seed=cfg.dataset_seed,
         ticks_file=cfg.ticks_file,
+        fees=cfg.fees,
+        # The score is shown to the agent and picks the winner, so it must not see sealed data.
+        score_on_heldout=False,
     )
 
     agent_rc: int | None = None
@@ -395,6 +417,7 @@ def run_autopilot_iteration(
             iteration=iteration,
             history=ledger.read_all(),
             ticks_file=cfg.ticks_file,
+            fees=cfg.fees,
         )
         driver = create_agent_driver(
             AgentDriverConfig(
@@ -431,6 +454,8 @@ def run_autopilot_iteration(
             include_heldout=cfg.include_heldout,
             dataset_seed=cfg.dataset_seed,
             ticks_file=cfg.ticks_file,
+            fees=cfg.fees,
+            score_on_heldout=False,
         )
 
     after_rtl = rtl_path.read_text(encoding="utf-8") if rtl_path.is_file() else ""
@@ -526,6 +551,8 @@ def run_autopilot_campaign(
             "board_name": board.board_name,
             "target_clock_mhz": board.target_clock_mhz,
             "dataset_seed": cfg.dataset_seed,
+            "fees": (cfg.fees or default_fees(cfg.ticks_file)).to_dict(),
+            "scored_on": "val",
             "finished_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
     )

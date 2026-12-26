@@ -14,6 +14,7 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from tickforge.exchange.fees import CRYPTO_SPOT_BASE, FeeSchedule
 from tickforge.protocol.wire import (
     ACT_CANCEL_ALL,
     ACT_NEW_ASK,
@@ -41,8 +42,7 @@ class StrategyProtocol(Protocol):
 class ExchangeSimConfig:
     compute_latency_ns: float = 16.0          # FPGA T2T_ns (e.g. 4 cycles @ 250 MHz = 16 ns)
     link_oneway_ns: float = 120.0             # Co-lo wire + PHY/MAC one-way propagation
-    maker_rebate_ticks: float = 0.08          # Maker rebate per filled lot (in price ticks)
-    taker_fee_ticks: float = 0.30             # Taker fee per filled lot (in price ticks)
+    fees: FeeSchedule = CRYPTO_SPOT_BASE      # Real fees unless a caller says otherwise
     queue_competitor_latency_ns: float = 400.0
     adverse_horizon_events: int = 4           # Horizon to label post-fill adverse selection
     pnl_bucket_events: int = 50               # Bucket size for Sharpe computation
@@ -214,10 +214,9 @@ def run_latency_aware_simulation(
         total_volume += qty
         if is_maker:
             maker_fills += 1
-            fee_rebate_ticks += cfg.maker_rebate_ticks * qty
         else:
             taker_fills += 1
-            fee_rebate_ticks -= cfg.taker_fee_ticks * qty
+        fee_rebate_ticks -= cfg.fees.cost_ticks(px, qty, is_maker=is_maker)
 
         mid_now = 0.5 * (mkt_bid_px + mkt_ask_px) if (mkt_bid_px > 0 and mkt_ask_px > 0) else float(px)
         fill_records.append(_FillRecord(ev_idx, side, px, qty, mid_now))
@@ -477,6 +476,7 @@ def run_latency_sweep(
     fpga_t2t_ns: float,
     link_oneway_ns: float = 120.0,
     risk_limits: RiskLimits | None = None,
+    fees: FeeSchedule = CRYPTO_SPOT_BASE,
 ) -> list[LatencySweepPoint]:
     """Compare the EXACT same strategy at FPGA T2T_ns vs slower hardware / CPU software latencies."""
     points_spec = [
@@ -493,6 +493,7 @@ def run_latency_sweep(
             sim_cfg=ExchangeSimConfig(
                 compute_latency_ns=lat_ns,
                 link_oneway_ns=link_oneway_ns,
+                fees=fees,
             ),
             risk_limits=risk_limits,
         )

@@ -10,6 +10,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from hardware.strategies.ofi_mm_v1_fast.golden import OfiMmV1FastGolden
+from tickforge.exchange.fees import SYNTHETIC_FLAT
 from tickforge.exchange.simulator import run_latency_sweep
 from tickforge.protocol.adapters import generate_dataset_splits
 
@@ -21,6 +22,7 @@ def main() -> None:
         OfiMmV1FastGolden(),
         fpga_t2t_ns=3.10,       # 2 cycles @ 644.5 MHz (Alveo UL3524)
         link_oneway_ns=7.0,     # GTF <3ns transceiver + short co-lo fiber
+        fees=SYNTHETIC_FLAT,    # generated market, not a real venue
     )
     print(f"{'Target':<28} {'Compute':>10} {'Reaction':>10} {'Net PnL':>10} {'Sharpe':>8} {'CancelWin':>10}")
     print("-" * 82)

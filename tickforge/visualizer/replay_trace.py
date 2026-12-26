@@ -39,6 +39,9 @@ SIM_CFG = ExchangeSimConfig(
     queue_competitor_latency_ns=60_000.0,
 )
 
+# Full recordings are too large for git, so the derived trace is committed and used without them.
+REPLAY_CACHE = Path("data/head_to_head/replay.json")
+
 SESSION_DIRS = {"BTCUSDT": "binance_btcusdt", "ETHUSDT": "binance_ethusdt", "SOLUSDT": "binance_solusdt"}
 
 
@@ -218,7 +221,8 @@ def replay_session(
             if not probe.armed:
                 continue
             out = checked[-1] if checked else None
-            trace["pnl"].append(round(broker.net_pnl_usd, 2))
+            # Before fees, so the trace shows market behaviour; fees are applied on the full session.
+            trace["pnl"].append(round((broker.net_pnl_ticks - broker.fee_rebate_ticks) * usd, 2))
             trace["inv"].append(broker.inventory)
             trace["act"].append(out.action if out else ACT_NO_ACTION)
             trace["flags"].append(out.risk_flags if out else 0)
@@ -275,10 +279,17 @@ def replay_session(
 
 
 def build_replay(repo_root: Path) -> dict[str, Any] | None:
-    """Collect fee-aware full-session curves plus the per-tick BTC sell-off window."""
+    """Collect fee-aware full-session curves plus the per-tick BTC sell-off window.
+
+    Rebuilt from the recordings when they are present, otherwise read from the committed copy.
+    """
     published_path = repo_root / "data" / "head_to_head" / "real_binance_comparison.json"
     if not published_path.is_file():
         return None
+    recordings = [repo_root / "data" / "live_sessions" / d / "ticks_full.tfbin" for d in SESSION_DIRS.values()]
+    if not all(p.is_file() for p in recordings):
+        cache = repo_root / REPLAY_CACHE
+        return json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else None
     sessions = json.loads(published_path.read_text(encoding="utf-8"))["sessions"]
     curves: list[dict[str, Any]] = []
     window: dict[str, Any] | None = None
@@ -286,8 +297,6 @@ def build_replay(repo_root: Path) -> dict[str, Any] | None:
         symbol = next((s for s in SESSION_DIRS if s in published["session_label"]), None)
         if symbol is None:
             continue
-        if not (repo_root / "data" / "live_sessions" / SESSION_DIRS[symbol] / "ticks_full.tfbin").is_file():
-            return None
         clip = (207.0, 208.0) if symbol == "BTCUSDT" else None
         curve, win = replay_session(repo_root=repo_root, symbol=symbol, published=published, window_s=clip)
         curves.append(curve)
@@ -296,8 +305,9 @@ def build_replay(repo_root: Path) -> dict[str, Any] | None:
         "sim": {
             "compute_latency_ns": SIM_CFG.compute_latency_ns,
             "link_oneway_ns": SIM_CFG.link_oneway_ns,
-            "maker_rebate_ticks": SIM_CFG.maker_rebate_ticks,
-            "taker_fee_ticks": SIM_CFG.taker_fee_ticks,
+            "fees": SIM_CFG.fees.name,
+            "maker_bps": SIM_CFG.fees.maker_bps,
+            "taker_bps": SIM_CFG.fees.taker_bps,
         },
         "sessions": curves,
         "window": window,

@@ -174,7 +174,7 @@ function renderTape() {
         </div>
         <div class="kv"><span>${L("最近一次输出", "Last output")}</span><b data-k="act"></b></div>
         <div>
-          <div class="small dim" style="margin-bottom:6px">${L("窗口内模拟盈亏变化", "Paper PnL change in this window")}</div>
+          <div class="small dim" style="margin-bottom:6px">${L("窗口内模拟盈亏变化（不计手续费）", "Paper PnL change in this window, before fees")}</div>
           <div class="legend">${Object.keys(STRAT).map((id) => `<div><i style="background:${STRAT[id].color}"></i><span>${nameOf(id)}</span><b class="mono" data-pnl="${id}"></b></div>`).join("")}</div>
         </div>
       </div>
@@ -455,8 +455,8 @@ function renderGuard() {
     </div>
     <details><summary>${L("查看 hard_risk_guard.sv 原文", "Read hard_risk_guard.sv")}</summary><pre class="code panel" style="margin-top:10px">${D.rtl_snippets.hard_risk_guard.split("\n").map((l) => `<span>${esc(l) || " "}</span>`).join("")}</pre></details>
     <p class="note">${L(
-      "仓位检查只认已经收到的成交回报，在途订单不算在内。录制回放里就出现过 −101 手，比上限多 1 手。撤单也不等于平仓：急停后仍能撤单，但已有仓位还在。",
-      "The position check counts only fills already reported, not orders in flight. One recorded replay reached −101 lots, one past the cap. Cancelling is not flattening either: after a kill you can still cancel, but the position remains.")}</p>`;
+      "仓位检查只认已经收到的成交回报，在途订单不算在内。录制回放里就出现过 −101 手，比上限多 1 手。这里演示的是 v1；新版风控 v2 已把在途订单计入，并已随完整网络通路在真实 U50 上跑通自测，输出与仿真逐字节一致；数据来自片内存储，网口还没有测过。撤单也不等于平仓：急停后仍能撤单，但已有仓位还在。",
+      "The position check counts only fills already reported, not orders in flight. One recorded replay reached −101 lots, one past the cap. This demo is guard v1; the newer v2 counts orders in flight and has passed a self-test on a real U50 as part of the full network path, matching the simulation byte for byte. Its data came from on-chip memory; network ports are untested. Cancelling is not flattening either: after a kill you can still cancel, but the position remains.")}</p>`;
 
   const gates = $(".gates", host), slot = (k) => $(`[data-r="${k}"]`, host);
   const acts = $$("[data-act]", host), kill = $("[data-kill]", host);
@@ -522,8 +522,8 @@ function renderFees() {
       <div class="chart"></div>
     </div>
     <p class="note">${L(
-      `五套策略重放同一段录制行情，撮合为模拟，未发真实订单。回放假设单向网络 ${num(D.replay.sim.link_oneway_ns / 1000)} 微秒。之前公布的 +$628.69 用的是模型内置费率，每手仅 ${D.replay.sim.taker_fee_ticks} 跳，约 0.007 个基点，远低于真实费率；这里改为按成交额直接扣除。BTC 这段录制也是 AI 改进策略时用的数据来源，不算样本外；ETH 和 SOL 没有参与。`,
-      `All five strategies replay the same recording with simulated matching and no real orders, assuming a ${num(D.replay.sim.link_oneway_ns / 1000)} µs one-way link. The +$628.69 published earlier used a built-in fee of ${D.replay.sim.taker_fee_ticks} ticks per lot, about 0.007 bps and far below real fees; here fees are charged on traded value instead. The BTC recording also supplied the data the AI improved on, so it is not out-of-sample. ETH and SOL were not used.`)}</p>`;
+      `五套策略重放同一段录制行情，撮合为模拟，未发真实订单。回放假设单向网络 ${num(D.replay.sim.link_oneway_ns / 1000)} 微秒。早期版本公布过 +$628.69，那是把吃单费设成约 0.007 个基点算出来的，远低于真实费率。BTC 这段录制也是 AI 改进策略时用的数据来源，不算样本外；ETH 和 SOL 没有参与。`,
+      `All five strategies replay the same recording with simulated matching and no real orders, assuming a ${num(D.replay.sim.link_oneway_ns / 1000)} µs one-way link. An early version published +$628.69, which assumed a taker fee of about 0.007 bps, far below any real one. The BTC recording also supplied the data the AI improved on, so it is not out-of-sample. ETH and SOL were not used.`)}</p>`;
   const slider = $("input", host), legend = $(".legend", host), slot = (k) => $(`[data-f="${k}"]`, host);
   const sess = () => D.replay.sessions[Fee.session];
   const net = (s, k) => s.gross[k] - (feeBps() / 1e4) * s.traded[k];
@@ -596,8 +596,8 @@ function renderSilicon() {
   const P = D.provenance;
   host.innerHTML = lede(
     L("整套电路，只占这块芯片的一个点", "The whole circuit is a speck on this chip"),
-    L(`每个小格是 8 个查找表，整块 U280 有 130 万个。放大才看得见它。右边是全部 ${P.vivado_builds} 次 Vivado 布线，包括没达到目标频率的 ${P.vivado_missed} 次。`,
-      `Each cell is eight lookup tables; a U280 has 1.3 million of them. You have to zoom in to see it. On the right are all ${P.vivado_builds} routed Vivado builds, including the ${P.vivado_missed} that missed their clock target.`)) + `
+    L(`每个小格是 8 个查找表，整块 U280 有 130 万个。放大才看得见它。右边是策略核心的全部 ${P.vivado_builds} 次 Vivado 布线，包括没达到目标频率的 ${P.vivado_missed} 次。`,
+      `Each cell is eight lookup tables; a U280 has 1.3 million of them. You have to zoom in to see it. On the right are all ${P.vivado_builds} routed Vivado builds of the strategy cores, including the ${P.vivado_missed} that missed their clock target.`)) + `
     <div class="split die">
       <div class="die-canvas"><div class="die-tools">
         <button class="btn main" data-z="in"></button>
@@ -800,8 +800,8 @@ function renderLatency() {
       <div class="chart"></div>
     </div>
     <p class="note">${L(
-      "下图来自合成行情，其中大单冲击固定在征兆出现 350 纳秒后到来，这是模型设定，不是从币安数据里测出来的规律。每套策略只测了四个速度点，单程网络按 7 纳秒计。3.1 纳秒是按目标频率估算的，1.5 和 25 微秒是软件方案的参考假设。",
-      "The chart uses synthetic data in which a sweep always lands 350 ns after its warning signs. That is a model setting, not something measured in Binance data. Each strategy was tested at four speeds with a 7 ns one-way link. 3.1 ns is estimated from the target clock; 1.5 and 25 µs are reference assumptions for software.")}</p>`;
+      "下图来自合成行情，其中大单冲击固定在征兆出现 350 纳秒后到来，这是模型设定，不是从币安数据里测出来的规律。每套策略只测了四个速度点，单程网络按 7 纳秒计。手续费只收很小的固定值，不是真实费率。3.1 纳秒假设 UL3524 跑到约 645 MHz，但没有任何设计在它上面布过线，实际布线最高只到 354 MHz；1.5 和 25 微秒是软件方案的参考假设。",
+      "The chart uses synthetic data in which a sweep always lands 350 ns after its warning signs. That is a model setting, not something measured in Binance data. Each strategy was tested at four speeds with a 7 ns one-way link. Fees are a small flat charge, not real rates. 3.1 ns assumes a UL3524 at about 645 MHz, but nothing has been routed on that part and the best routed clock is 354 MHz; 1.5 and 25 µs are reference assumptions for software.")}</p>`;
   const slot = (k) => $(`[data-l="${k}"]`, host);
   const sweep = () => evs.find((e) => e.strategy_id === Lat.strat).scorecard.latency_sweep;
   const view = surface($(".chart", host), (ctx, w, h) => {
@@ -833,7 +833,7 @@ function renderLatency() {
     const pts = sweep(), a = pts[0], z = pts[pts.length - 1], faster = Math.round(z.compute_latency_ns / a.compute_latency_ns);
     const head = L(`从 ${nsText(z.compute_latency_ns)} 提速到 ${nsText(a.compute_latency_ns)}（约 ${num(faster)} 倍），结果从 ${signed(z.net_pnl_ticks)} 变为 ${signed(a.net_pnl_ticks)} 跳。`, `Going from ${nsText(z.compute_latency_ns)} to ${nsText(a.compute_latency_ns)} (about ${num(faster)}× faster) moves the result from ${signed(z.net_pnl_ticks)} to ${signed(a.net_pnl_ticks)} ticks. `);
     const flips = a.net_pnl_ticks > 0 && z.net_pnl_ticks < 0;
-    slot("verdict").textContent = head + (flips ? L("速度让它由亏转盈。", "Speed turns a loss into a gain.") : a.net_pnl_ticks < 0 ? L("在这份行情里，再快也还是亏。", "On this data it loses at any speed.") : "");
+    slot("verdict").textContent = head + (flips ? L("在这份合成行情和很低的固定手续费下，速度让它由亏转盈。", "On this synthetic data, at a small flat fee, speed turns a loss into a gain.") : a.net_pnl_ticks < 0 ? L("在这份行情里，再快也还是亏。", "On this data it loses at any speed.") : "");
     view.redraw();
   }
   $$("[data-r]", host).forEach((el) => (el.oninput = () => { Lat[el.dataset.r] = 10 ** Number(el.value); update(); }));
@@ -865,14 +865,14 @@ function renderEvolution() {
   function update() {
     const its = camps[Evo.camp].iterations, it = its[Evo.iter];
     press($$("[data-c]", host), (b) => Number(b.dataset.c) === Evo.camp);
-    $(".steps", host).innerHTML = its.map((x, i) => `<button class="step" data-i="${i}" aria-pressed="${i === Evo.iter}"><span class="dim">${i ? L(`第 ${i} 轮`, `Round ${i}`) : L("起点", "Seed")}</span><b class="${x.heldout_net_pnl_ticks < 0 ? "stop" : ""}">${signed(x.heldout_net_pnl_ticks)}</b><span class="dim">${L("封存集，跳", "sealed set, ticks")}</span></button>`).join("");
+    $(".steps", host).innerHTML = its.map((x, i) => `<button class="step" data-i="${i}" aria-pressed="${i === Evo.iter}"><span class="dim">${i ? L(`第 ${i} 轮`, `Round ${i}`) : L("起点", "Seed")}</span><b class="${x.heldout_net_pnl_ticks < 0 ? "stop" : ""}">${signed(x.heldout_net_pnl_ticks)}</b><span class="dim">${L("测试集，跳", "test set, ticks")}</span></button>`).join("");
     $$("[data-i]", host).forEach((b) => (b.onclick = () => { Evo.iter = Number(b.dataset.i); update(); }));
     slot("why").innerHTML = Evo.iter ? `<span class="dim small">${L("AI 自己写的理由（英文原文）", "The AI's own rationale")}</span><br>${esc(it.hypothesis)}` : L("人写的起始版本：四拍流水线，带多层盘口缓存和均线。", "The human-written starting point: a four-cycle pipeline with a multi-level book cache and moving averages.");
     const fact = (k, v) => `<div style="grid-template-columns:1fr auto"><span>${k}</span><b class="mono">${v}</b></div>`;
-    slot("facts").innerHTML = fact(L("流水线", "Pipeline"), L(`${it.latency_cycles} 拍`, `${it.latency_cycles} cycles`)) + fact(L("代码行数（本轮增删）", "Lines of RTL (this round)"), `${its.slice(0, Evo.iter + 1).reduce((n, x) => n + x.rtl_lines_added - x.rtl_lines_removed, D.strategies.find((s) => s.strategy_id === SEED).rtl_lines)} (+${it.rtl_lines_added} −${it.rtl_lines_removed})`) + fact(L("AI 能看到的验证集", "Validation set the AI could see"), signed(it.val_net_pnl_ticks)) + fact(L("对 AI 封存的测试集", "Test set sealed from the AI"), signed(it.heldout_net_pnl_ticks)) + fact(L("综合评分", "Composite score"), num(it.composite_score, 2));
+    slot("facts").innerHTML = fact(L("流水线", "Pipeline"), L(`${it.latency_cycles} 拍`, `${it.latency_cycles} cycles`)) + fact(L("代码行数（本轮增删）", "Lines of RTL (this round)"), `${its.slice(0, Evo.iter + 1).reduce((n, x) => n + x.rtl_lines_added - x.rtl_lines_removed, D.strategies.find((s) => s.strategy_id === SEED).rtl_lines)} (+${it.rtl_lines_added} −${it.rtl_lines_removed})`) + fact(L("AI 能看到的验证集", "Validation set the AI could see"), signed(it.val_net_pnl_ticks)) + fact(L("未给 AI 看盈亏的测试集", "Test set whose PnL the AI never saw"), signed(it.heldout_net_pnl_ticks)) + fact(L("综合评分", "Composite score"), num(it.composite_score, 2));
     const diff = it.rtl_diff_excerpt || L("起始版本，没有改动。", "Starting version, no diff.");
     $(".code", host).innerHTML = diff.split("\n").map((l) => `<span class="${/^\+(?!\+)/.test(l) ? "add" : /^-(?!--)/.test(l) ? "del" : ""}">${esc(l) || " "}</span>`).join("");
-    slot("note").textContent = L("盈亏来自模拟撮合，用的是模型内置的低费率，只适合比较各轮之间的差别。代码改动为节选。后四轮综合评分相同，说明评分规则已经分不出它们的高下。", "Results come from simulated matching with the model's low built-in fee, so use them only to compare rounds. Diffs are excerpts. The last four rounds share one composite score, meaning the scoring rule could no longer tell them apart.");
+    slot("note").textContent = L("盈亏来自模拟撮合，当时的费率设得接近零，只适合比较各轮之间的差别。代码改动为节选。后四轮综合评分相同，说明评分规则已经分不出它们的高下。封存集的盈亏没有给 AI 看，但当时的综合评分是用它算的，AI 看到过起始版本的分数，所以不算严格的样本外检验；现在评分只用验证集。", "Results come from simulated matching with a near-zero fee, so use them only to compare rounds. Diffs are excerpts. The last four rounds share one composite score, meaning the scoring rule could no longer tell them apart. The AI never saw the held-out PnL, but the composite score was computed on it and the AI saw the seed's score, so this is not a clean out-of-sample test. Scoring now uses validation data only.");
   }
   $$("[data-c]", host).forEach((b) => (b.onclick = () => { Evo.camp = Number(b.dataset.c); update(); }));
   update();
@@ -895,13 +895,14 @@ function renderEvidence() {
   function update() {
     press($$("[data-t]", host), (b) => b.dataset.t === Ev.tab);
     if (Ev.tab === "live") {
-      box.innerHTML = table([[L("交易对", "Pair")], [L("策略", "Strategy")], [L("录制笔数", "Recorded"), 1], [L("时长", "Length"), 1], [L("模拟成交", "Paper fills"), 1], [L("风控拦截", "Risk blocks"), 1], [L("模拟盈亏", "Paper PnL"), 1], [L("逐比特审计", "Bit-exact audit"), 1]],
+      box.innerHTML = table([[L("交易对", "Pair")], [L("策略", "Strategy")], [L("录制笔数", "Recorded"), 1], [L("时长", "Length"), 1], [L("模拟成交", "Paper fills"), 1], [L("风控拦截", "Risk blocks"), 1], [L("模拟盈亏（扣费后）", "Paper PnL after fees"), 1], [L("逐比特审计", "Bit-exact audit"), 1]],
         D.live_sessions.map(({ summary: s }) => [s.symbol, nameOf(s.strategy_id), num(s.ticks_processed), L(`${num(s.elapsed_seconds / 60, 1)} 分`, `${num(s.elapsed_seconds / 60, 1)} min`), num(s.maker_fills + s.taker_fills), num(s.risk_rejections), usd(s.net_pnl_usd), s.verilator_audit?.passed ? L(`${num(s.verilator_audit.ticks_total)} 笔通过`, `${num(s.verilator_audit.ticks_total)} passed`) : "—"]));
     } else if (Ev.tab === "matrix") {
       const rows = D.evaluations.filter((e) => e.board_id === Ev.board).sort((a, b) => b.scorecard.scores.composite_score - a.scorecard.scores.composite_score);
       box.innerHTML = `<div class="row pad" style="padding-bottom:6px">${D.boards.map((b) => `<button class="btn" data-bd="${b.board_id}" aria-pressed="${b.board_id === Ev.board}">${BOARD[b.board_id]}</button>`).join("")}</div>` +
-        table([[L("策略", "Strategy")], [L("延迟", "Latency"), 1], [L("来源", "Source")], [L("验证集（跳）", "Validation (ticks)"), 1], [L("封存集（跳）", "Sealed (ticks)"), 1], [L("综合评分", "Score"), 1], [L("过拟合提示", "Overfit flag")]],
-          rows.map((e) => { const s = e.scorecard, r = e.vivado_post_pnr; return [nameOf(e.strategy_id), `${num(r ? r.physical_t2t_ns : s.hardware.t2t_p999_ns, 2)} ns`, r ? (r.timing_met ? L("布线，达标", "routed, met") : L("布线，未达标", "routed, missed")) : L("按目标频率估算", "target-clock estimate"), signed(s.financial.val.net_pnl_ticks, 1), signed(s.financial.sealed_heldout.net_pnl_ticks, 1), num(s.scores.composite_score, 1), s.financial.overfit_warning ? L("有", "yes") : "—"]; }));
+        table([[L("策略", "Strategy")], [L("延迟", "Latency"), 1], [L("来源", "Source")], [L("验证集（跳）", "Validation (ticks)"), 1], [L("测试集（跳）", "Test (ticks)"), 1], [L("综合评分", "Score"), 1], [L("过拟合提示", "Overfit flag")]],
+          rows.map((e) => { const s = e.scorecard, r = e.vivado_post_pnr; return [nameOf(e.strategy_id), `${num(r ? r.physical_t2t_ns : s.hardware.t2t_p999_ns, 2)} ns`, r ? (r.timing_met ? L("布线，达标", "routed, met") : L("布线，未达标", "routed, missed")) : L("按目标频率估算", "target-clock estimate"), signed(s.financial.val.net_pnl_ticks, 1), signed(s.financial.sealed_heldout.net_pnl_ticks, 1), num(s.scores.composite_score, 1), s.financial.overfit_warning ? L("有", "yes") : "—"]; })) +
+        `<p class="note pad" style="margin:0">${L("合成行情，手续费只收很小的固定值，因此不能说明真实盈亏。测试集亏损的策略财务分为零，剩下的分数来自延迟、面积和稳定性。", "Synthetic data at a small flat fee, so this says nothing about real profit. A strategy that loses on the test set gets no financial score; what remains comes from latency, area and robustness.")}</p>`;
       $$("[data-bd]", box).forEach((b) => (b.onclick = () => { Ev.board = b.dataset.bd; update(); }));
     } else if (Ev.tab === "hash") {
       box.innerHTML = table([[L("人工锁定的文件", "Human-locked file")], ["SHA-256", 0, "wrapcell mono small"]], Object.entries(D.frozen_contract.files).map(([f, h]) => [`<span class="mono">${esc(f)}</span>`, esc(h.replace("sha256:", ""))]));
@@ -931,7 +932,7 @@ function renderAll() {
   $("#lang").onclick = () => { LANG = LANG === "zh" ? "en" : "zh"; renderAll(); };
   [renderTape, renderRegisters, renderGuard, renderFees, renderSilicon, renderNeural, renderLatency, renderEvolution, renderEvidence].forEach((fn) => fn());
   $("#footer").innerHTML = `<p>${L("开源研究原型，不构成投资建议。只读取公开行情，不发送真实订单。所有盈亏均为模拟结果。", "An open-source research prototype, not investment advice. It reads public market data and sends no real orders. All PnL figures are simulated.")}</p>
-    <p><a href="${D.project.github_url}" target="_blank" rel="noopener">GitHub</a> · <a href="${D.project.report_url}" target="_blank" rel="noopener">${L("完整报告", "Full report")}</a> · ${L("生成于", "Generated")} <span class="mono">${D.generated_at_utc}</span></p>`;
+    <p><a href="${D.project.github_url}" target="_blank" rel="noopener">GitHub</a> · <a href="${D.project.report_url}" target="_blank" rel="noopener">${L("完整报告", "Full report")}</a> · <a href="${D.project.github_url}/blob/main/docs/READINESS.md" target="_blank" rel="noopener">${L("哪些已验证、哪些没有", "What is and is not proven")}</a> · ${L("生成于", "Generated")} <span class="mono">${D.generated_at_utc}</span></p>`;
   Tape.pos = keep;
   Tape.emit();
 }

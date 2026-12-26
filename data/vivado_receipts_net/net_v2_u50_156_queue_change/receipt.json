@@ -1,0 +1,100 @@
+{
+  "build_id": "net_v2_u50_156_queue_change",
+  "design": "tickforge_net_top_v2",
+  "fpga_part": "xcu50-fsvh2104-2-e",
+  "eda_tool": "AMD Vivado 2022.2, out of context: synth, opt, place, phys_opt, route",
+  "finished": "2026-12-24T10:10:25+08:00",
+  "note": "Missed by 0.002 ns after the queue began to return reservations one cycle after a stop. The arbiter still added serial numbers after choosing.",
+  "target_clock_mhz": 156.25,
+  "target_period_ns": 6.4,
+  "timing_met": false,
+  "wns_ns": -0.002,
+  "tns_ns": -0.008,
+  "failing_setup_endpoints": 4,
+  "total_endpoints": 44839,
+  "whs_ns": 0.024,
+  "failing_hold_endpoints": 0,
+  "routing_errors": 0,
+  "fmax_mhz": 156.2,
+  "lut_used": 22372,
+  "lut_pct": 2.57,
+  "ff_used": 13981,
+  "bram36_used": 10,
+  "uram_used": 0,
+  "dsp_used": 4,
+  "blocks": {
+    "book": {
+      "lut": 9978,
+      "ff": 4991,
+      "dsp": 0
+    },
+    "guard": {
+      "lut": 3489,
+      "ff": 3159,
+      "dsp": 4
+    },
+    "merge_ab": {
+      "lut": 777,
+      "ff": 688,
+      "dsp": 0
+    },
+    "orders": {
+      "lut": 383,
+      "ff": 119,
+      "dsp": 0
+    },
+    "router": {
+      "lut": 1083,
+      "ff": 407,
+      "dsp": 0
+    },
+    "rx_a": {
+      "lut": 2665,
+      "ff": 1463,
+      "dsp": 0
+    },
+    "rx_b": {
+      "lut": 2895,
+      "ff": 1468,
+      "dsp": 0
+    },
+    "strategies": {
+      "lut": 1263,
+      "ff": 1108,
+      "dsp": 0
+    },
+    "tx": {
+      "lut": 276,
+      "ff": 380,
+      "dsp": 0
+    }
+  },
+  "total_power_w": 2.555,
+  "dynamic_power_w": 0.337,
+  "static_power_w": 2.218,
+  "latency_cycles": {
+    "native_first_beat": 18,
+    "native_last_beat": 7,
+    "itch_first_beat": 25,
+    "itch_last_beat": 13
+  },
+  "latency_ns_at_target_clock": null,
+  "timing_excerpt": "    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints\n    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------\n     -0.002       -0.008                      4                44839        0.024        0.000                      0                44839        2.658        0.000                       0                 15276",
+  "worst_path_excerpt": "Slack (VIOLATED) :        -0.002ns  (required time - arrival time)\n  Source:                 book/events_reg[4][trade]/C\n                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@3.200ns period=6.400ns})\n  Destination:            guard/bank[2].ask_q_reg[19]/CE\n                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@3.200ns period=6.400ns})\n  Path Group:             ap_clk\n  Path Type:              Setup (Max at Slow Process Corner)\n  Requirement:            6.400ns  (ap_clk rise@6.400ns - ap_clk rise@0.000ns)\n  Data Path Delay:        6.298ns  (logic 1.911ns (30.345%)  route 4.387ns (69.655%))\n  Logic Levels:           22  (CARRY8=5 LUT3=3 LUT4=2 LUT5=2 LUT6=10)\n  Clock Path Skew:        -0.008ns (DCD - SCD + CPR)",
+  "rtl_sha256": {
+    "hardware/frozen_v2/tickforge_wire_pkg.sv": "3a3a5d2208b0079e476f7c2ab436ed16a473e817fe93ea3f01e88db809e761b3",
+    "hardware/frozen_v2/hard_risk_guard_v2.sv": "fd1a7c0aecca9a0ac235b9c3a4813169d12a7c9609ddfbd6bbe3412140c78109",
+    "hardware/strategies/autopilot_crypto_v3/rtl/strategy_core.sv": "3bacec722a7ebcc3b1aa9b777022d25ca96a9dc43560930daefd542d4c785029",
+    "hardware/net/net_pkg.sv": "17396e63494bd02c44a4fd7eceb1077f21e5bce2acdf998e435efb740dd38a6b",
+    "hardware/net/mold_rx.sv": "284f67d8453efb070c30f12bb606de7dede4feafb13497c3d714dcff73df2dc6",
+    "hardware/net/line_merge.sv": "b389460392822ce49c8ac4247663e585a507d577c293ffc629da6560543c23df",
+    "hardware/net/itch_book.sv": "50753553b14776dda5135aae34b6cdf2da10e91332f5b163bcbcfedc2eeeaa12",
+    "hardware/net/net_snoop_v2.sv": "12e79f5c2e81186204e276044a5069b89c56a8dcd6370fce245dba1b358c82a9",
+    "hardware/net/net_strategy_v2.sv": "1753e8605532fe84aa30cbc44fda9c0dcde8c96edd114ec11622cae10aaf26cf",
+    "hardware/net/order_queue.sv": "5fe8a54273c0307e9982a161cb65e8a40b89558b77fad0e5dab67920a87659bc",
+    "hardware/net/order_tx.sv": "76f08720ef16422de5310c4bc2080789187c43a3963ba1d1076af72c3b4d57e6",
+    "hardware/net/tickforge_net_top_v2.sv": "6c89ce45881ae65cc48bab96fde19ab6eec96dcac6edc77afdc95c90560a610d",
+    "hardware/net/u50_156.25.xdc": "77b1188bc2361ad5577c2c9f7a5f6b65b302326c00899f158f30935f2de284e9",
+    "configs/risk_limits_v2.yaml": "03095ba71066a2327ff468ac176887e6dbc3ff535197c2fa005b4830487ecf8f"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "hard_risk_guard_v2.sv": "sha256:fd1a7c0aecca9a0ac235b9c3a4813169d12a7c9609ddfbd6bbe3412140c78109",
+    "t2t_shell_wrap_v2.sv": "sha256:57b68392bd3bbc40946d4eafbeb7eec61a4952e4788376dbc4c7df9eb881f295",
+    "tickforge_wire_pkg.sv": "sha256:3a3a5d2208b0079e476f7c2ab436ed16a473e817fe93ea3f01e88db809e761b3"
+  },
+  "schema_version": 2
+}

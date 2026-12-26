@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tickforge.autopilot.runner import load_strategy_golden
+from tickforge.exchange.fees import FeeSchedule, for_market
 from tickforge.exchange.simulator import (
     ExchangeSimConfig,
     LatencySweepPoint,
@@ -170,10 +171,9 @@ class StreamingPaperBroker:
         self.total_volume_lots += qty
         if is_maker:
             self.maker_fills += 1
-            self.fee_rebate_ticks += self.cfg.maker_rebate_ticks * qty
         else:
             self.taker_fills += 1
-            self.fee_rebate_ticks -= self.cfg.taker_fee_ticks * qty
+        self.fee_rebate_ticks -= self.cfg.fees.cost_ticks(px, qty, is_maker=is_maker)
 
         fill_ev = PaperFillEvent(
             ts_ns=t_ns,
@@ -363,6 +363,7 @@ class PaperSessionConfig:
     max_ticks: int | None = None
     fpga_pipeline_cycles: int = 4
     verify_rtl: bool = True
+    fees: FeeSchedule | None = None  # None: base tier for the venue and symbol
     crypto_link_oneway_ns: float = 15_000.0  # Realistic crypto co-lo / AWS Tokyo ~15 us one-way
 
 
@@ -396,6 +397,7 @@ class PaperSessionResult:
     started_at_utc: str = ""
     finished_at_utc: str = ""
     equity_trace: tuple[dict[str, Any], ...] = ()
+    fees: FeeSchedule | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -404,6 +406,7 @@ class PaperSessionResult:
             "symbol": self.symbol,
             "tick_size": self.tick_size,
             "lot_size": self.lot_size,
+            "fees": self.fees.to_dict() if self.fees else None,
             "started_at_utc": self.started_at_utc,
             "finished_at_utc": self.finished_at_utc,
             "strategy_id": self.strategy_id,
@@ -468,7 +471,9 @@ async def run_paper_trading_session_async(
 
     # Scale competitor queue latency consistently with venue gateway physics
     # (for Crypto cloud co-lo at 15 us link, competing MMs also incur ~60 us gateway RTT)
+    fees = cfg.fees or for_market(venue, symbol)
     sim_cfg = ExchangeSimConfig(
+        fees=fees,
         compute_latency_ns=fpga_t2t_ns,
         link_oneway_ns=cfg.crypto_link_oneway_ns,
         queue_competitor_latency_ns=max(400.0, cfg.crypto_link_oneway_ns * 4.0),
@@ -553,6 +558,7 @@ async def run_paper_trading_session_async(
             fpga_t2t_ns=actual_fpga_t2t_ns,
             link_oneway_ns=cfg.crypto_link_oneway_ns,
             risk_limits=risk_limits,
+            fees=fees,
         )
 
     # Downsample equity trace to <= 160 clean points for lightweight JSON/SVG rendering
@@ -577,6 +583,7 @@ async def run_paper_trading_session_async(
         symbol=symbol,
         tick_size=tick_size,
         lot_size=lot_size,
+        fees=fees,
         started_at_utc=started_utc,
         finished_at_utc=finished_utc,
         strategy_id=strategy_id,

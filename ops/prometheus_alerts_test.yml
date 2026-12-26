@@ -1,0 +1,170 @@
+# promtool test rules ops/prometheus_alerts_test.yml
+# Every rule fires once here, and none fires in a normal session.
+rule_files: [prometheus_alerts.yml]
+evaluation_interval: 5s
+
+tests:
+  - name: normal session, nothing fires
+    interval: 5s
+    input_series:
+      - {series: 'up{job="tickforge"}', values: '1x240'}
+      - {series: 'tickforge_heartbeat_timestamp_seconds{job="tickforge"}', values: '0+5x240'}
+      - {series: 'tickforge_halted{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_day_loss_usdt{job="tickforge"}', values: '70x240'}
+      - {series: 'tickforge_daily_loss_limit_usdt{job="tickforge"}', values: '100x240'}
+      - {series: 'tickforge_market_age_seconds{job="tickforge"}', values: '0.2x240'}
+      - {series: 'tickforge_risk_rejections_total{job="tickforge"}', values: '0+1x240'}
+      - {series: 'tickforge_alerts_total{job="tickforge"}', values: '3x240'}
+      - {series: 'tickforge_ack_latency_seconds_sum{job="tickforge"}', values: '0+0.5x240'}
+      - {series: 'tickforge_ack_latency_seconds_count{job="tickforge"}', values: '0+5x240'}
+      - {series: 'tickforge_reconciliations_total{job="tickforge"}', values: '0+1x240'}
+    alert_rule_test: &quiet
+      - {eval_time: 18m, alertname: GatewayDown}
+      - {eval_time: 18m, alertname: GatewayFrozen}
+      - {eval_time: 18m, alertname: TradingHalted}
+      - {eval_time: 18m, alertname: DailyLossNearLimit}
+      - {eval_time: 18m, alertname: MarketDataSlow}
+      - {eval_time: 18m, alertname: RejectionBurst}
+      - {eval_time: 18m, alertname: NewGatewayAlert}
+      - {eval_time: 18m, alertname: SlowAcknowledgements}
+      - {eval_time: 18m, alertname: ReconciliationStalled}
+
+  - name: idle session without a single order, nothing fires
+    interval: 5s
+    input_series:
+      - {series: 'up{job="tickforge"}', values: '1x240'}
+      - {series: 'tickforge_heartbeat_timestamp_seconds{job="tickforge"}', values: '0+5x240'}
+      - {series: 'tickforge_halted{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_day_loss_usdt{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_daily_loss_limit_usdt{job="tickforge"}', values: '100x240'}
+      - {series: 'tickforge_market_age_seconds{job="tickforge"}', values: '0.2x240'}
+      - {series: 'tickforge_risk_rejections_total{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_alerts_total{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_ack_latency_seconds_sum{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_ack_latency_seconds_count{job="tickforge"}', values: '0x240'}
+      - {series: 'tickforge_reconciliations_total{job="tickforge"}', values: '0+1x240'}
+    alert_rule_test: *quiet
+
+  - name: scrape fails
+    interval: 5s
+    input_series: [{series: 'up{job="tickforge"}', values: '1x11 0x20'}]
+    alert_rule_test:
+      - {eval_time: 1m10s, alertname: GatewayDown}  # still inside "for"
+      - eval_time: 1m20s
+        alertname: GatewayDown
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "Gateway metrics are unreachable; check for open orders at the venue"}
+
+  - name: target removed from the scrape configuration
+    interval: 5s
+    input_series: [{series: 'up{job="something_else"}', values: '1x20'}]
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: GatewayDown
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "Gateway metrics are unreachable; check for open orders at the venue"}
+
+  - name: maintenance loop stops at one minute
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_heartbeat_timestamp_seconds{job="tickforge"}', values: '0+5x12 60x20'}
+    alert_rule_test:
+      - {eval_time: 1m10s, alertname: GatewayFrozen}
+      - eval_time: 1m15s
+        alertname: GatewayFrozen
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "Process answers but its maintenance loop has stopped"}
+
+  - name: halt pages at once and does not also page for reconciliation or slow data
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_halted{job="tickforge"}', values: '0x11 1x120'}
+      - {series: 'tickforge_reconciliations_total{job="tickforge"}', values: '5x140'}
+      - {series: 'tickforge_market_age_seconds{job="tickforge"}', values: '9x140'}
+    alert_rule_test:
+      - {eval_time: 55s, alertname: TradingHalted}
+      - eval_time: 1m
+        alertname: TradingHalted
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "Kill switch or automatic halt is latched"}
+      - {eval_time: 9m, alertname: ReconciliationStalled}
+      - {eval_time: 9m, alertname: MarketDataSlow}
+
+  - name: loss passes 70% of the limit
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_day_loss_usdt{job="tickforge"}', values: '70x11 70.5x5'}
+      - {series: 'tickforge_daily_loss_limit_usdt{job="tickforge"}', values: '100x20'}
+    alert_rule_test:
+      - {eval_time: 55s, alertname: DailyLossNearLimit}
+      - eval_time: 1m
+        alertname: DailyLossNearLimit
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "Loss since the day opened is above 70% of the limit"}
+
+  - name: quotes older than a second for five seconds
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_market_age_seconds{job="tickforge"}', values: '0.2x11 1.5x10'}
+      - {series: 'tickforge_halted{job="tickforge"}', values: '0x30'}
+    alert_rule_test:
+      - {eval_time: 1m, alertname: MarketDataSlow}
+      - eval_time: 1m5s
+        alertname: MarketDataSlow
+        exp_alerts:
+          - exp_labels: {severity: warn, job: tickforge}
+            exp_annotations: {summary: "Best quotes are over 1 s old; orders are refused at 2 s"}
+
+  - name: two refusals a second
+    interval: 5s
+    input_series: [{series: 'tickforge_risk_rejections_total{job="tickforge"}', values: '0+10x60'}]
+    alert_rule_test:
+      - {eval_time: 1m, alertname: RejectionBurst}
+      - eval_time: 3m
+        alertname: RejectionBurst
+        exp_alerts:
+          - exp_labels: {severity: warn, job: tickforge}
+            exp_annotations: {summary: "The strategy keeps asking for orders that risk refuses"}
+
+  - name: one new gateway alert, forgotten after two minutes
+    interval: 5s
+    input_series: [{series: 'tickforge_alerts_total{job="tickforge"}', values: '2x11 3x60'}]
+    alert_rule_test:
+      - {eval_time: 55s, alertname: NewGatewayAlert}
+      - eval_time: 1m
+        alertname: NewGatewayAlert
+        exp_alerts:
+          - exp_labels: {severity: warn, job: tickforge}
+            exp_annotations: {summary: "Read the JSON alert code on stderr and look it up in the runbook"}
+      - {eval_time: 4m, alertname: NewGatewayAlert}
+
+  - name: acknowledgements take two seconds
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_ack_latency_seconds_sum{job="tickforge"}', values: '0+10x240'}
+      - {series: 'tickforge_ack_latency_seconds_count{job="tickforge"}', values: '0+5x240'}
+    alert_rule_test:
+      - {eval_time: 4m, alertname: SlowAcknowledgements}
+      - eval_time: 12m
+        alertname: SlowAcknowledgements
+        exp_alerts:
+          - exp_labels: {severity: warn, job: tickforge}
+            exp_annotations: {summary: "Venue acknowledgements average over 1 s"}
+
+  - name: no successful comparison for three minutes
+    interval: 5s
+    input_series:
+      - {series: 'tickforge_reconciliations_total{job="tickforge"}', values: '0+1x12 12x60'}
+      - {series: 'tickforge_halted{job="tickforge"}', values: '0x80'}
+    alert_rule_test:
+      - {eval_time: 3m30s, alertname: ReconciliationStalled}
+      - eval_time: 4m10s
+        alertname: ReconciliationStalled
+        exp_alerts:
+          - exp_labels: {severity: page, job: tickforge}
+            exp_annotations: {summary: "No successful comparison with the venue for 3 minutes"}

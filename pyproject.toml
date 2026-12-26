@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tickforge"
-version = "0.2.0"
+version = "0.7.1"
 description = "TickForge: AI-Agent x FPGA Co-Design High-Frequency Trading Autopilot"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -28,6 +28,11 @@ tickforge = "tickforge.cli:main"
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+]
+research = [
+    "numba>=0.60",
+    "numpy>=2.0",
+    "polars>=1.0",
 ]
 
 [tool.pytest.ini_options]

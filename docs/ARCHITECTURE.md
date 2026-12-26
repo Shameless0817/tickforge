@@ -1,41 +1,70 @@
-# TickForge Architecture Specification (`v0.1`)
+# TickForge architecture (`v0.7`)
 
-## 1. Design Philosophy: Strategy × Silicon Co-Design
-Traditional HFT engineering splits into two disconnected silos:
-- Quant researchers optimize signals assuming zero or static execution latency.
-- FPGA engineers optimize nanoseconds on frozen specs without measuring out-of-sample P&L impact.
+What is proven and what is not is in [READINESS.md](READINESS.md). This page only says how the parts fit.
 
-TickForge couples both into one auditable closed loop powered by Silicothon's `hwforge` EDA harness:
-1. **Verified Physical Latency**: Every candidate strategy must synthesize cleanly behind a SHA-256 locked AXI-Stream shell (`t2t_shell_wrap.sv`) + immutable hardware risk guard (`hard_risk_guard.sv`), pass 100% bit-exact Verilator simulation with `jitter_cycles == 0`, and compute physical latency via `T2T_ns = cycles * 1000 / Post-PnR Fmax`.
-2. **Latency-Aware Exchange Matching**: That exact `T2T_ns` (+ board MAC/PHY one-way propagation) governs when orders and `CANCEL_ALL` messages physically hit the matching engine. Faster FPGA pipelines win race-to-cancel events before informed toxic sweeps and capture better passive queue priority.
-3. **Human Risk Sovereignty**: `hard_risk_guard.sv` snoops inbound ticks and `FILL_REPORT` messages independently of `strategy_core`. Agents cannot edit anything in `hardware/frozen/`.
+## Two separate order paths
 
-## 2. Unified 256-bit Wire Format (`tickforge_wire_pkg.sv` ↔ `tickforge/protocol/wire.py`)
+```
+Research loop    strategy (RTL + Python model) -> Verilator -> Vivado -> latency-aware simulator -> score
+Hardware path    Ethernet/UDP feed -> parser -> strategy -> risk guard -> order frame       (simulated, routed, and run on a U50 from on-chip memory)
+Software path    WebSocket or file -> strategy model -> order gateway -> Binance testnet     (dry-run default)
+```
 
-Little-endian 4 × 64-bit words (32 bytes per AXI-Stream beat):
+The hardware and software paths are not connected. The hardware path needs a venue with multicast market data
+and a co-located order gateway. The software path is for crypto venues, which use WebSocket over TLS.
 
-| Bits | `TickMsg` Field | `OrderMsg` Field |
+## Research loop
+
+1. A strategy is a SystemVerilog core plus a Python model in `hardware/strategies/<name>/`. They must match bit
+   for bit in Verilator, with constant latency.
+2. Latency in nanoseconds is pipeline cycles divided by the routed maximum clock, or by the board's target clock
+   when Vivado has not been run. Results say which. It covers on-chip logic only.
+3. The simulator uses that latency to decide when orders and cancels reach the book, and charges exchange fees
+   on traded value ([`tickforge/exchange/fees.py`](../tickforge/exchange/fees.py)). Set the real account's rates
+   with `--maker-bps` and `--taker-bps`.
+4. Autopilot shows an AI agent the training and validation results, lets it edit one strategy directory, and
+   re-verifies. Scores use validation data. The held-out segment is reported at the end, but it sits in the same
+   workspace, so hiding it from the agent relies on instructions, not isolation.
+
+## Trust boundary
+
+The agent may edit only its strategy directory. `hardware/frozen/` and `hardware/frozen_v2/` are written by
+people and locked by SHA-256; `tickforge verify-frozen` and the tests refuse a changed file.
+
+| | Guard v1 (`frozen/`) | Guard v2 (`frozen_v2/`) |
 | --- | --- | --- |
-| `[63:0]` | `ts_ns` (uint64) | `ts_ns` (echoed triggering tick ts) |
-| `[95:64]` | `seq_num` (uint32) | `seq_num` (echoed triggering seq) |
-| `[111:96]` | `symbol_id` (uint16) | `symbol_id` (uint16) |
-| `[119:112]` | `msg_type` (`0=NOP, 1=L1_SNAP, 2=DELTA, 3=TRADE, 4=FILL`) | `action` (`0=NOOP, 1=BID, 2=ASK, 3=CANCEL_ALL, 4=QUOTE_BOTH`) |
-| `[127:120]` | `[1:0] side`, `[3:2] level_idx`, `[7:4] venue_id` | `risk_flags` (set exclusively by frozen `hard_risk_guard.sv`) |
-| `[159:128]` | `bid_px` (or `px` for DELTA/TRADE/FILL) | `bid_px` (uint32 ticks) |
-| `[191:160]` | `ask_px` (uint32 ticks) | `ask_px` (uint32 ticks) |
-| `[223:192]` | `bid_qty` (or `qty` for DELTA/TRADE/FILL) | `bid_qty` (uint32 lots) |
-| `[255:224]` | `ask_qty` (uint32 lots) | `ask_qty` (uint32 lots) |
+| Used by | Strategy evaluation, the 11 routed builds, network path v1, the portal | Network path v2 |
+| Checks | Kill, order size, net position, price collar, order rate, self-cross | The same, plus loss limit with fees, orders in flight, feed gap and staleness |
+| On kill | Blocks new orders | Blocks new orders and sends cancels by itself |
+| Instruments | One | Up to the build parameter, with separate limits |
 
-## 3. Dependency on Silicothon (`hwforge`)
-TickForge depends on `hwforge` via `pyproject.toml` (`[tool.uv.sources] hwforge = { path = "../silicothon", editable = true }`), reusing without code duplication:
-- `hwforge.harness.hdl_policy.detect_candidate_hdl`
-- `hwforge.harness.vitis_builder.generate_ooc_synth_tcl` & `evaluate_stage3_gates`
-- `hwforge.harness.parsers.vivado_rpt` (`parse_vivado_timing_report`, `parse_vivado_utilization_report`, `parse_vivado_power_report`)
-- `hwforge.harness.scoring.parse_rtl_robustness_audit`
-- `hwforge.harness.agent.drivers.create_agent_driver`
-- Silicothon Docker images (`silicothon/alveo-thin:ubuntu2204`, `silicothon/vivado-baked:2024.2`) for Linux Vivado/Vitis Post-PnR execution.
+## 256-bit wire format
 
-## 4. Roadmap to Live Paper Trading & Physical FPGA HIL
-- **Phase 1 (Current MVP)**: Boardless end-to-end co-design loop (Verilator + HWForge Vivado OOC/Post-PnR + Latency-Aware Exchange Sim + Crypto/ITCH/FI-2010 adapters + `ofi_mm_v0` seed).
-- **Phase 2**: Live Crypto WebSocket Shadow/Paper Trading bridge (`Binance` / `OKX` live L2 book → `TickMsg` → Verilator/C++ shadow engine) + inline low-bit ML/LUT-Net strategy (`lob_ml_v1`) + Linux `U50_PC` real Vivado Post-PnR receipts.
-- **Phase 3**: Physical FPGA HIL drop-in (attach `t2t_shell_wrap.sv` directly behind 10G/25G low-latency Ethernet MAC + UDP/TCP IP on Alveo U50 / X3522 / UL3524).
+Little-endian, 32 bytes per AXI-Stream beat. `tickforge_wire_pkg.sv` and `tickforge/protocol/wire.py` match.
+
+| Bits | `TickMsg` | `OrderMsg` |
+| --- | --- | --- |
+| `[63:0]` | `ts_ns` | `ts_ns` of the triggering tick |
+| `[95:64]` | `seq_num` | `seq_num` of the triggering tick |
+| `[111:96]` | `symbol_id` | `symbol_id` |
+| `[119:112]` | `msg_type`: 0 none, 1 best quotes, 2 book change, 3 trade, 4 fill, 6 order done (v2) | `action`: 0 none, 1 bid, 2 ask, 3 cancel all, 4 both sides |
+| `[127:120]` | side, level, venue | `risk_flags`, set only by the guard |
+| `[159:128]` | `bid_px`, or the price of a change, trade or fill | `bid_px` |
+| `[191:160]` | `ask_px`; on a fill in v2, the signed fee | `ask_px` |
+| `[223:192]` | `bid_qty`, or the quantity of a change, trade or fill | `bid_qty` |
+| `[255:224]` | `ask_qty` | `ask_qty` |
+
+Prices are in ticks and quantities in lots.
+
+## Where to look
+
+| Part | Code | Document |
+| --- | --- | --- |
+| Risk guard v2 | `hardware/frozen_v2/`, `tickforge/risk/guard_v2.py` | [RISK_GUARD_V2.md](RISK_GUARD_V2.md) |
+| Network path | `hardware/net/` | [v1](NET_DATAPATH.md), [v2](NET_DATAPATH_V2.md) |
+| Order gateway | `tickforge/execution/` | [EXECUTION_GATEWAY.md](EXECUTION_GATEWAY.md), [RUNBOOK.md](RUNBOOK.md) |
+| Vivado results | `data/vivado_receipts/` | [VIVADO_PNR_REPORT.md](VIVADO_PNR_REPORT.md) |
+| Strategy tests on history | `research/` | [RESULTS.md](../research/RESULTS.md) |
+
+TickForge runs on its own. If `hwforge` from Silicothon is installed in the same environment, it is used for
+report parsing and agent drivers; otherwise the built-in versions are.

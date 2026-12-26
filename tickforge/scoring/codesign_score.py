@@ -78,6 +78,7 @@ def evaluate_codesign_candidate(
     train_sim: ExchangeSimResult,
     val_sim: ExchangeSimResult,
     heldout_sim: ExchangeSimResult | None = None,
+    score_on_heldout: bool = True,
     latency_sweep: list[LatencySweepPoint] | None = None,
     target_t2t_ns: float = 20.0,
 ) -> CoDesignScorecard:
@@ -114,8 +115,9 @@ def evaluate_codesign_candidate(
         train_sim.sharpe_ratio > 1.0 and val_sim.sharpe_ratio < 0.45 * train_sim.sharpe_ratio
     )
 
-    # Evaluate primary financial axis on out-of-sample Val (or Held-out when scored by Judge)
-    eval_sim = heldout_sim if heldout_sim is not None else val_sim
+    # A final judge may score sealed data. Anything shown to an optimiser, or used to pick a
+    # winner, must pass score_on_heldout=False so the sealed split stays sealed.
+    eval_sim = heldout_sim if heldout_sim is not None and score_on_heldout else val_sim
 
     if not valid:
         return CoDesignScorecard(
@@ -147,7 +149,11 @@ def evaluate_codesign_candidate(
     toxic_pts = max(0.0, 15.0 * (1.0 - min(1.0, eval_sim.toxic_fill_rate / 0.40)))
     dd_ratio = eval_sim.max_drawdown_ticks / max(100.0, abs(eval_sim.net_pnl_ticks) + 100.0)
     dd_pts = max(0.0, 15.0 * (1.0 - min(1.0, dd_ratio)))
-    financial_score = _clamp100(sharpe_pts + edge_pts + toxic_pts + dd_pts)
+    # A strategy that loses money after fees earns nothing here: a low toxic-fill rate or a
+    # controlled drawdown is not credit for a losing book.
+    financial_score = (
+        _clamp100(sharpe_pts + edge_pts + toxic_pts + dd_pts) if eval_sim.net_pnl_ticks > 0 else 0.0
+    )
 
     # 2. Hardware Latency Axis (25%): P99.9 T2T_ns vs target_t2t_ns + FPGA-vs-CPU PnL advantage bonus
     lat_ratio = target_t2t_ns / max(1.0, p999_ns)

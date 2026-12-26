@@ -11,6 +11,7 @@ from typing import Any
 import yaml
 
 from tickforge.autopilot.runner import evaluate_strategy_once
+from tickforge.exchange.fees import for_market
 from tickforge.hardware.eda_bridge import load_board_profile
 from tickforge.protocol.wire import MSG_BOOK_SNAPSHOT_L1, MSG_TRADE, read_ticks_bin
 from tickforge.risk.guard import RiskLimits, verify_frozen_contract
@@ -103,6 +104,14 @@ def _collect_live_sessions(repo_root: Path) -> list[dict[str, Any]]:
                 for line in trades_p.read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
+        # Sessions were recorded with a near-zero fee; restate PnL at real fees from the fills.
+        fees = for_market(str(summary.get("venue", "")), sym)
+        lot = float(summary.get("lot_size") or 0.0)
+        old_fee = sum((-0.08 if f["is_maker"] else 0.30) * f["qty_lots"] for f in fills) * tick_size * lot
+        new_fee = sum(fees.cost_ticks(f["price_ticks"], f["qty_lots"], is_maker=f["is_maker"]) for f in fills)
+        if fills and not summary.get("fees"):
+            summary["net_pnl_usd"] = round(float(summary["net_pnl_usd"]) + old_fee - new_fee * tick_size * lot, 4)
+            summary["fees"] = fees.name
         # Prefer full-session equity_trace recorded across entire 15-30m run when available
         eq_trace = summary.get("equity_trace") or []
         if eq_trace:

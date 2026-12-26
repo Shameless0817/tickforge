@@ -96,7 +96,9 @@ def test_end_to_end_codesign_evaluation_and_autopilot_ledger(tmp_path: Path) -> 
     assert card.t2t_p999_ns == 16.0  # 4 cycles @ 250 MHz U50 target clock
     assert card.jitter_ns == 0.0
     assert card.fpga_vs_cpu_pnl_advantage_ticks > 0.0
-    assert card.composite_score > 50.0
+    # The seed loses money on sealed data, so only latency, silicon and robustness score.
+    assert card.heldout_metrics["net_pnl_ticks"] < 0 and card.financial_score == 0.0
+    assert 0.0 < card.composite_score < 50.0
     assert eda.tcl_path is not None and eda.tcl_path.is_file()
 
     # Exercise Autopilot runner with HWForge ScriptAgentDriver + Auditable Ledger

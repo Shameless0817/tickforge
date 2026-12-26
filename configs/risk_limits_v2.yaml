@@ -1,0 +1,11 @@
+# Each column lists symbols 1..num_instruments in order. These are the RTL
+# defaults, not venue calibrations. Use RiskLimitsV2.rtl_parameters() to build.
+schema_version: 2
+num_instruments: 4
+max_order_qty:         [20, 20, 20, 20]
+max_net_pos:           [100, 100, 100, 100]
+price_collar_ticks:    [50, 50, 50, 50]
+max_orders_per_window: [64, 64, 64, 64]
+rate_window_ns:        [1000, 1000, 1000, 1000]
+loss_limit_ticks:      [1000, 1000, 1000, 1000]  # positive tick-lot magnitude
+stale_ns:              [1000000, 1000000, 1000000, 1000000]

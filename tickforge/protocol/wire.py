@@ -1,4 +1,4 @@
-"""Exact 256-bit (32-byte) little-endian wire codec matching hardware/frozen/tickforge_wire_pkg.sv."""
+"""Exact 256-bit (32-byte) little-endian wire codec shared by the v1 and v2 shells."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ MSG_BOOK_SNAPSHOT_L1 = 1
 MSG_BOOK_DELTA = 2
 MSG_TRADE = 3
 MSG_FILL_REPORT = 4
+MSG_ORDER_DONE = 6  # v2: non-fill retirement of bid_qty lots on side
 
 # Side constants
 SIDE_BID = 0
@@ -39,9 +40,24 @@ RISK_MAX_POS = 1 << 2
 RISK_PRICE_COLLAR = 1 << 3
 RISK_RATE_LIMIT = 1 << 4
 RISK_SELF_CROSS = 1 << 5
+RISK_LOSS_LIMIT = 1 << 6
+RISK_FEED_FAULT = 1 << 7
 
 _TICK_STRUCT = struct.Struct("<QIHBBIIII")
 _ORDER_STRUCT = struct.Struct("<QIHBBIIII")
+
+
+def encode_fill_fee(cost_tick_lots: int) -> int:
+    """Encode a v2 total fill cost (gateway rounds toward +infinity) in ask_px."""
+    if type(cost_tick_lots) is not int or not -(1 << 31) <= cost_tick_lots < (1 << 31):
+        raise ValueError("fill cost must be a signed 32-bit integer in whole tick-lots")
+    return cost_tick_lots & 0xFFFFFFFF
+
+
+def decode_fill_fee(ask_px: int) -> int:
+    """Interpret a FILL_REPORT's raw ask_px as two's complement; rebates are negative."""
+    word = ask_px & 0xFFFFFFFF
+    return word - (1 << 32) if word & (1 << 31) else word
 
 
 def decode_risk_flags(flags: int) -> list[str]:
@@ -58,6 +74,10 @@ def decode_risk_flags(flags: int) -> list[str]:
         names.append("RATE_LIMIT_VIOLATION")
     if flags & RISK_SELF_CROSS:
         names.append("SELF_CROSS_VIOLATION")
+    if flags & RISK_LOSS_LIMIT:
+        names.append("LOSS_LIMIT")
+    if flags & RISK_FEED_FAULT:
+        names.append("FEED_FAULT")
     return names
 
 
@@ -76,6 +96,11 @@ class TickMsg:
     ask_px: int = 0
     bid_qty: int = 0
     ask_qty: int = 0
+
+    @property
+    def fill_fee_ticks(self) -> int:
+        """V2 fee in tick-lots for this whole fill, zero on all other messages."""
+        return decode_fill_fee(self.ask_px) if self.msg_type == MSG_FILL_REPORT else 0
 
     def pack(self) -> bytes:
         meta = (

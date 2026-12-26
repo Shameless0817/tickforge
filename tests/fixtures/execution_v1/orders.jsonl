@@ -1,0 +1,9 @@
+{"crc32":4039371114,"n":1,"record":{"event":"scope","scope":{"base_lots":0,"lot":"1","mock":true,"mode":"testnet","quote":"0","symbol":"BTCUSDT","symbol_id":1,"tick":"1","venue":"spot"}},"v":1}
+{"crc32":292463439,"n":2,"record":{"base":"2","event":"baseline","quote":"1000","source":"operator-confirmed"},"v":1}
+{"crc32":2452269096,"n":3,"record":{"day":20810,"equity":"0","event":"day"},"v":1}
+{"crc32":3924611442,"n":4,"record":{"digest":"dbb2292f7c0ff13b170c957336f63d6e","event":"command","id":"tf683915624777a500004748a5e3f0"},"v":1}
+{"crc32":3319323685,"n":5,"record":{"event":"order","order":{"buy":true,"cancel_requested":false,"client_id":"tf683915624777a500004748a5e3f0B","exchange_id":0,"filled":0,"kind":"limit","needs_query":false,"price":99,"qty":4,"reported":0,"sent_ns":1798015364053750000,"state":"pending-new"}},"v":1}
+{"crc32":2522971803,"n":6,"record":{"event":"order","order":{"buy":true,"cancel_requested":false,"client_id":"tf683915624777a500004748a5e3f0B","exchange_id":1,"filled":0,"kind":"limit","needs_query":false,"price":99,"qty":4,"reported":0,"sent_ns":1798015364054142000,"state":"live"}},"v":1}
+{"crc32":3653509894,"n":7,"record":{"event":"order","order":{"buy":true,"cancel_requested":false,"client_id":"tf683915624777a500004748a5e3f0B","exchange_id":1,"filled":0,"kind":"limit","needs_query":false,"price":99,"qty":4,"reported":4,"sent_ns":1798015364054142000,"state":"filled"}},"v":1}
+{"crc32":3391567272,"n":8,"record":{"event":"fill","fill":{"buy":true,"exchange_id":1,"fee":"0.25","price":99,"qty":4,"realized":"0","time_ms":1798015364054,"trade_id":1},"id":"tf683915624777a500004748a5e3f0B"},"v":1}
+{"crc32":2943113569,"n":9,"record":{"event":"trade-cursor","next_id":2},"v":1}

@@ -1,0 +1,13 @@
+{
+  "build_id": "selftest_u50_shell_first_link",
+  "design": "tickforge_selftest in the U50 shell",
+  "platform": "xilinx_u50_gen3x16_xdma_5_202210_1",
+  "eda_tool": "AMD Vitis and Vivado 2022.2, v++ --link --target hw",
+  "target_clock_mhz": 156.25,
+  "finished": "2026-12-24T02:31:30+08:00",
+  "timing_met": false,
+  "wns_ns": -0.679,
+  "failing_setup_endpoints": 2226,
+  "image_produced": false,
+  "note": "Two sources: a stop looping through the order queue and arbiter back into the guard within one cycle, and a replay register absorbed into block RAM."
+}

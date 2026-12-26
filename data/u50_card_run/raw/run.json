@@ -1,0 +1,1095 @@
+{
+  "after": {
+    "electrical": {
+      "power_consumption_max_watts": "75",
+      "power_consumption_warning": "false",
+      "power_consumption_watts": "17.434797",
+      "power_rails": [
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts Auxillary",
+          "id": "12v_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "1.333",
+            "is_present": "true"
+          },
+          "description": "12 Volts PCI Express",
+          "id": "12v_pex",
+          "voltage": {
+            "is_present": "true",
+            "volts": "12.134"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.379",
+            "is_present": "true"
+          },
+          "description": "3.3 Volts PCI Express",
+          "id": "3v3_pex",
+          "voltage": {
+            "is_present": "true",
+            "volts": "3.325"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "3.3 Volts Auxillary",
+          "id": "3v3_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "7.100",
+            "is_present": "true"
+          },
+          "description": "Internal FPGA Vcc",
+          "id": "vccint",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.850"
+          }
+        },
+        {
+          "current": {
+            "amps": "2.400",
+            "is_present": "true"
+          },
+          "description": "Internal FPGA Vcc IO",
+          "id": "vccint_io",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.852"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "DDR Vpp Bottom",
+          "id": "ddr_vpp_btm",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "DDR Vpp Top",
+          "id": "ddr_vpp_top",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "5.5 Volts System",
+          "id": "5v5_system",
+          "voltage": {
+            "is_present": "true",
+            "volts": "4.936"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts Top",
+          "id": "1v2_top",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts Bottom",
+          "id": "vcc_1v2_btm",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "1.8 Volts Top",
+          "id": "1v8_top",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.806"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "0.9 Volts Vcc",
+          "id": "0v9_vcc",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.907"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts SW",
+          "id": "12v_sw",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Mgt Vtt",
+          "id": "mgt_vtt",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.209"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "3.3 Volts Vcc",
+          "id": "3v3_vcc",
+          "voltage": {
+            "is_present": "true",
+            "volts": "3.353"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "1.2 Volts HBM",
+          "id": "hbm_1v2",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.203"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vpp 2.5 Volts",
+          "id": "vpp2v5",
+          "voltage": {
+            "is_present": "true",
+            "volts": "2.508"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts Aux1",
+          "id": "12v_aux1",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts i",
+          "id": "vcc1v2_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in i",
+          "id": "v12_in_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in Aux0 i",
+          "id": "v12_in_aux0_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in Aux1 i",
+          "id": "v12_in_aux1_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Auxillary",
+          "id": "vcc_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Auxillary Pmc",
+          "id": "vcc_aux_pmc",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Ram",
+          "id": "vcc_ram",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "0.9 Volts Vcc Vcu",
+          "id": "0v9_vccint_vcu",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        }
+      ]
+    },
+    "thermal": {
+      "thermals": [
+        {
+          "description": "PCB Top Front",
+          "is_present": "true",
+          "location_id": "pcb_top_front",
+          "temp_C": "62"
+        },
+        {
+          "description": "PCB Top Rear",
+          "is_present": "true",
+          "location_id": "pcb_top_rear",
+          "temp_C": "54"
+        },
+        {
+          "description": "PCB Bottom Front",
+          "is_present": "false",
+          "location_id": "pcb_bottom_front",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage0",
+          "is_present": "false",
+          "location_id": "cage_temp_0",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage1",
+          "is_present": "false",
+          "location_id": "cage_temp_1",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage2",
+          "is_present": "false",
+          "location_id": "cage_temp_2",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage3",
+          "is_present": "false",
+          "location_id": "cage_temp_3",
+          "temp_C": "0"
+        },
+        {
+          "description": "FPGA",
+          "is_present": "true",
+          "location_id": "fpga0",
+          "temp_C": "68"
+        },
+        {
+          "description": "Int Vcc",
+          "is_present": "true",
+          "location_id": "int_vcc",
+          "temp_C": "69"
+        },
+        {
+          "description": "FPGA HBM",
+          "is_present": "false",
+          "location_id": "fpga_hbm",
+          "temp_C": "0"
+        }
+      ]
+    }
+  },
+  "backend": "card",
+  "bdf": "0000:01:00.1",
+  "before": {
+    "electrical": {
+      "power_consumption_max_watts": "75",
+      "power_consumption_warning": "false",
+      "power_consumption_watts": "14.233277",
+      "power_rails": [
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts Auxillary",
+          "id": "12v_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "1.157",
+            "is_present": "true"
+          },
+          "description": "12 Volts PCI Express",
+          "id": "12v_pex",
+          "voltage": {
+            "is_present": "true",
+            "volts": "12.135"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.058",
+            "is_present": "true"
+          },
+          "description": "3.3 Volts PCI Express",
+          "id": "3v3_pex",
+          "voltage": {
+            "is_present": "true",
+            "volts": "3.329"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "3.3 Volts Auxillary",
+          "id": "3v3_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "7.200",
+            "is_present": "true"
+          },
+          "description": "Internal FPGA Vcc",
+          "id": "vccint",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.851"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.600",
+            "is_present": "true"
+          },
+          "description": "Internal FPGA Vcc IO",
+          "id": "vccint_io",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.853"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "DDR Vpp Bottom",
+          "id": "ddr_vpp_btm",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "DDR Vpp Top",
+          "id": "ddr_vpp_top",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "5.5 Volts System",
+          "id": "5v5_system",
+          "voltage": {
+            "is_present": "true",
+            "volts": "4.943"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts Top",
+          "id": "1v2_top",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts Bottom",
+          "id": "vcc_1v2_btm",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "1.8 Volts Top",
+          "id": "1v8_top",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.805"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "0.9 Volts Vcc",
+          "id": "0v9_vcc",
+          "voltage": {
+            "is_present": "true",
+            "volts": "0.906"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts SW",
+          "id": "12v_sw",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Mgt Vtt",
+          "id": "mgt_vtt",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.208"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "3.3 Volts Vcc",
+          "id": "3v3_vcc",
+          "voltage": {
+            "is_present": "true",
+            "volts": "3.354"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "1.2 Volts HBM",
+          "id": "hbm_1v2",
+          "voltage": {
+            "is_present": "true",
+            "volts": "1.203"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vpp 2.5 Volts",
+          "id": "vpp2v5",
+          "voltage": {
+            "is_present": "true",
+            "volts": "2.508"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "12 Volts Aux1",
+          "id": "12v_aux1",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc 1.2 Volts i",
+          "id": "vcc1v2_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in i",
+          "id": "v12_in_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in Aux0 i",
+          "id": "v12_in_aux0_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "V12 in Aux1 i",
+          "id": "v12_in_aux1_i",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Auxillary",
+          "id": "vcc_aux",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Auxillary Pmc",
+          "id": "vcc_aux_pmc",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "Vcc Ram",
+          "id": "vcc_ram",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        },
+        {
+          "current": {
+            "amps": "0.000",
+            "is_present": "false"
+          },
+          "description": "0.9 Volts Vcc Vcu",
+          "id": "0v9_vccint_vcu",
+          "voltage": {
+            "is_present": "false",
+            "volts": "0.000"
+          }
+        }
+      ]
+    },
+    "thermal": {
+      "thermals": [
+        {
+          "description": "PCB Top Front",
+          "is_present": "true",
+          "location_id": "pcb_top_front",
+          "temp_C": "62"
+        },
+        {
+          "description": "PCB Top Rear",
+          "is_present": "true",
+          "location_id": "pcb_top_rear",
+          "temp_C": "54"
+        },
+        {
+          "description": "PCB Bottom Front",
+          "is_present": "false",
+          "location_id": "pcb_bottom_front",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage0",
+          "is_present": "false",
+          "location_id": "cage_temp_0",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage1",
+          "is_present": "false",
+          "location_id": "cage_temp_1",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage2",
+          "is_present": "false",
+          "location_id": "cage_temp_2",
+          "temp_C": "0"
+        },
+        {
+          "description": "Cage3",
+          "is_present": "false",
+          "location_id": "cage_temp_3",
+          "temp_C": "0"
+        },
+        {
+          "description": "FPGA",
+          "is_present": "true",
+          "location_id": "fpga0",
+          "temp_C": "67"
+        },
+        {
+          "description": "Int Vcc",
+          "is_present": "true",
+          "location_id": "int_vcc",
+          "temp_C": "69"
+        },
+        {
+          "description": "FPGA HBM",
+          "is_present": "false",
+          "location_id": "fpga_hbm",
+          "temp_C": "0"
+        }
+      ]
+    }
+  },
+  "before_load": {
+    "bdf": "0000:01:00.1",
+    "current_uuid": "00000000-0000-0000-0000-000000000000",
+    "interface_uuid": "16e2362f82d2feab35529da27134b76d",
+    "kdsstat": {
+      "contexts": 0,
+      "outstanding execs": 0,
+      "pids": [],
+      "total execs": 0,
+      "xclbin": "00000000-0000-0000-0000-000000000000"
+    }
+  },
+  "clock": {
+    "counted_hz": 156262410.31465626,
+    "samples": [
+      {
+        "cycles": 78183268,
+        "elapsed_ns": 500371294
+      },
+      {
+        "cycles": 78236644,
+        "elapsed_ns": 500674755
+      },
+      {
+        "cycles": 78235250,
+        "elapsed_ns": 500661106
+      }
+    ]
+  },
+  "image": {
+    "cu_base": 20971520,
+    "interface_uuids": [
+      "16e2362f82d2feab35529da27134b76d"
+    ],
+    "platform": "xilinx_u50_gen3x16_xdma_5_202210_1",
+    "requested_hz": 156250000,
+    "routed": {
+      "kernel_whs_ns": 0.01,
+      "kernel_wns_ns": 0.185,
+      "period_ns": 6.4,
+      "reference_driver": "level0_i/blp/blp_i/freerun_clk/bufg_div/U0/USE_BUFGCE_DIV2.GEN_BUFGCE_DIV2[0].BUFGCE_DIV2_I/O",
+      "reference_period_ns": 10.0,
+      "whs_ns": 0.009,
+      "wns_ns": 0.055
+    },
+    "rtl_sha256": "dc1b4b6d585535c2c9aa046d6cbe61e0a207fc55c9884c4abba91990b02ce0ec",
+    "shell_clocks_mhz": {
+      "DATA_CLK": 300,
+      "KERNEL_CLK": 500,
+      "hbm_aclk": 450
+    },
+    "uuid": "ed4556fd-ba3c-6ade-2c25-5c3f80e79417",
+    "xclbin_sha256": "0ed42f4e30731e53f91baccd21b5ddda2b8c3927fa998cb60a10abc133a548a1"
+  },
+  "initial": {
+    "bdf": "0000:01:00.1",
+    "current_uuid": "00000000-0000-0000-0000-000000000000",
+    "interface_uuid": "16e2362f82d2feab35529da27134b76d",
+    "kdsstat": {
+      "contexts": 0,
+      "outstanding execs": 0,
+      "pids": [],
+      "total execs": 0,
+      "xclbin": "00000000-0000-0000-0000-000000000000"
+    }
+  },
+  "iterations": 1,
+  "loaded": {
+    "bdf": "0000:01:00.1",
+    "current_uuid": "ed4556fd-ba3c-6ade-2c25-5c3f80e79417",
+    "interface_uuid": "16e2362f82d2feab35529da27134b76d",
+    "kdsstat": {
+      "contexts": 1,
+      "outstanding execs": 0,
+      "pids": [
+        34874
+      ],
+      "total execs": 0,
+      "xclbin": "ed4556fd-ba3c-6ade-2c25-5c3f80e79417"
+    }
+  },
+  "reset_verified": true,
+  "rom_name": "xilinx_u50_gen3x16_xdma_base_5",
+  "rtl_sha256": "dc1b4b6d585535c2c9aa046d6cbe61e0a207fc55c9884c4abba91990b02ce0ec",
+  "scenarios": {
+    "ab_skew": {
+      "beats": 66,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        2893554948,
+        15147
+      ],
+      "state_sha256": "0a4600644ed84a8cbc91195bb1b2c944875b699a542f492dec84e71d2b0394b8",
+      "status": "passed",
+      "tx_sha256": "67d474d62a8f83c1534d4197d87a13060bf0ac8fbb65d21b9fad7d9c3064cf7c"
+    },
+    "backpressure": {
+      "beats": 44,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        4127595907,
+        8308
+      ],
+      "state_sha256": "4cd56fc3f454ac0713472a569b91fc811a5bdcd78edf51bcb67eb480dc1b84c2",
+      "status": "passed",
+      "tx_sha256": "a232f7b9531e18bf95efe412b7b6780c18d1e05eac388d667f97873c00ef2419"
+    },
+    "bad_frames": {
+      "beats": 11,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3391372661,
+        902
+      ],
+      "state_sha256": "55df0f2cfbedf5e9f0aa4e228052f59c1b70a0206dbfbe356c19790d521c4d29",
+      "status": "passed",
+      "tx_sha256": "3b5b1e4ad233cea88e9d117731ced58a5f103df5f8bd4b57864a88013fd2f387"
+    },
+    "exec_contention": {
+      "beats": 99,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3744276043,
+        28503
+      ],
+      "state_sha256": "97d40c98c0c1a6db7ba79844a9a4bc48ad78ba2ef2896ceb9a373355425dd430",
+      "status": "passed",
+      "tx_sha256": "53032b24d28aaffd2aefe6be8c9ca2de37a24535402e2f5ebc0ebe3ba6d87487"
+    },
+    "gap": {
+      "beats": 55,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3941285918,
+        28017
+      ],
+      "state_sha256": "86216808a4a62662b979e437af9181e00767e6d42a2be95136a506c9c29934af",
+      "status": "passed",
+      "tx_sha256": "d0714c15885b97ed27c5f9762be99ee25cb1c44453ca6881f3b74551fa3af196"
+    },
+    "itch": {
+      "beats": 44,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        2322529663,
+        8822
+      ],
+      "state_sha256": "ea707bc0fef68bddb8bdc0f2d785d5af1f368c5f2b2d90804473255e0ac86fec",
+      "status": "passed",
+      "tx_sha256": "4e7793e4d6afd067289d28599aa1146b0b8fc580433649a92304e5e7cb7e8d78"
+    },
+    "loss_fee": {
+      "beats": 33,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        2585485280,
+        4136
+      ],
+      "state_sha256": "10b0be25be4be6979b64f9c4712626a6812017d3d3542cc5782dd423f19b7efe",
+      "status": "passed",
+      "tx_sha256": "bb19e53a74b3426d2073bdce5e047d878340c7ebc6549258fb5af7c0dafe95cb"
+    },
+    "native": {
+      "beats": 44,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        696378272,
+        8008
+      ],
+      "state_sha256": "c53d3ed050d249773f341d449e363026eba812c7874f599c0bc864914ff90cf1",
+      "status": "passed",
+      "tx_sha256": "df15ad8468215bf82ee73b0a2995b1bec5b0fe9845f9774e37305e24f38faeb1"
+    },
+    "queued_kill": {
+      "beats": 55,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3518016580,
+        8350
+      ],
+      "state_sha256": "21cb4e5f91c1d9326ae71ab5cf58080338bb04a0f81501eff92ec6bd49fd5568",
+      "status": "passed",
+      "tx_sha256": "f496d6f2b6e05554f95ac2e90ebaae2c8f7b1db74be5635b5ae2cd15f61cedac"
+    },
+    "random_55011": {
+      "beats": 1177,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3672784692,
+        1210456
+      ],
+      "state_sha256": "369051dc17bd3d31e0380389235a19682ad2de39e23aec3916545dd16f1e4601",
+      "status": "passed",
+      "tx_sha256": "767313f8086a40ebf18e25a1f4c8add0edf51b4f966f6f354238e3c2d157bd1b"
+    },
+    "random_55012": {
+      "beats": 1199,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        2490575985,
+        1313097
+      ],
+      "state_sha256": "96815ee16cf8cee10fe747ef26dc8213260f1d8f951f53e30ba39f9ba35b4440",
+      "status": "passed",
+      "tx_sha256": "6dc30b4bf558c7880af333e9187b8d913e3a8a922791856bd122acc4cca42b2f"
+    },
+    "random_61231": {
+      "beats": 1243,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        3187610280,
+        1388329
+      ],
+      "state_sha256": "fae2b8888f606751638b0ff305b5545442fd4892d2ba2d39af8f2f9afd79216e",
+      "status": "passed",
+      "tx_sha256": "c36313f43e29379bbc0e8f82fabef59552ee399655c13485a3531a78e8b5dd28"
+    },
+    "random_61232": {
+      "beats": 1496,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        496976578,
+        1693336
+      ],
+      "state_sha256": "a80f4a56c4e738d03e95cb52fba4d8ab954de37bac2ca43743e5bbf67b9c4b2f",
+      "status": "passed",
+      "tx_sha256": "1252877211443680508234d5b19a3cb52eac616db6a128731357bc19e9d384bf"
+    },
+    "silence": {
+      "beats": 22,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        1032569434,
+        1562
+      ],
+      "state_sha256": "7c72fdd7f83e99757403b074398e4e6556788f6fd7233787dd2339b034cef943",
+      "status": "passed",
+      "tx_sha256": "8ae5e5e62ee2fde1c5a85e5706b20e1e78fac5114c5c994f5e446570b7215378"
+    },
+    "vlan": {
+      "beats": 44,
+      "failures": 0,
+      "first_bad": 0,
+      "flags": 0,
+      "passes": 1,
+      "signature": [
+        407994231,
+        8118
+      ],
+      "state_sha256": "15c67d9e73afd7cd0c8ff20028429e03e74d071222ddb2a4e0f27777cb92e88b",
+      "status": "passed",
+      "tx_sha256": "95b6aa8cf2eb220c76bf9803a38fdffeafb1292959356eac1777f55bb9d5c50f"
+    }
+  },
+  "vectors_sha256": "c990dc0d9fca0260ca2bebb99a2770b4bdc01938c1c40733f53f93a654cb7de2"
+}

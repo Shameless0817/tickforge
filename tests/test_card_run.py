@@ -2,6 +2,8 @@
 
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from hardware.board import check
@@ -42,3 +44,12 @@ def test_a_changed_byte_is_noticed(vectors, tmp_path):  # noqa: F811
     data[100] ^= 1
     path.write_bytes(data)
     assert not check.check(vectors[0], tmp_path / "raw", tmp_path / "bad.json")
+
+
+def test_receipt_summary_script_prints_verified_numbers():
+    out = subprocess.check_output(
+        [sys.executable, str(REPO / "scripts/u50_receipt_summary.py"), str(RUN / "receipt.json")],
+        text=True,
+    )
+    assert "CARD PASS (15/15 scenarios, reset_verified=True)" in out
+    assert "18 cyc = 115.2 ns" in out and "25 cyc = 160.0 ns" in out and "5,632 / 5,632" in out

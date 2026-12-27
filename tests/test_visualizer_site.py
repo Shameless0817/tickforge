@@ -40,6 +40,10 @@ def test_export_static_site_generates_valid_html_and_real_data(tmp_path: Path) -
     assert len(data["evaluations"]) == len(data["strategies"]) * len(data["boards"])
     assert all(ev["scorecard"]["valid"] for ev in data["evaluations"])
     assert len(payload["frozen_contract"]["files"]) == 4
+    u50 = page["u50_theater"]
+    assert u50["card"]["passed"] and u50["card"]["total_beats"] == 5632
+    assert len(u50["card"]["scenarios"]) == 15 and len(u50["traces"]) == 5
+    assert u50["timing_history"][1]["wns_ns"] == -0.679 and u50["timing_history"][-1]["met"]
 
     prov = data["provenance"]
     assert prov["vivado_met"] + prov["vivado_missed"] == prov["vivado_builds"] == len(data["vivado_receipts"])

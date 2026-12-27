@@ -28,11 +28,15 @@ _PAGE = """<!DOCTYPE html>
 <style>__CSS__</style>
 </head>
 <body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"></div>
 <header class="top"><div class="wrap">
-<a class="brand" href="#tape">TickForge</a><nav id="nav"></nav>
+<a class="brand" href="#hero"><span class="brand-dot" aria-hidden="true"></span>TickForge <span class="brand-ver">v0.7.1</span></a><nav id="nav"></nav>
 <div class="tools"><button class="btn" id="sound" aria-pressed="false"></button><button class="btn" id="lang"></button></div>
 </div></header>
 <main class="wrap">
+<section id="hero"></section>
+<section id="u50"></section>
 <section id="tape"></section>
 <section id="registers"></section>
 <section id="guard"></section>

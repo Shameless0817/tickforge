@@ -50,6 +50,12 @@ TickForge closes the physical loop between **quantitative microstructure strateg
 - **[Order gateway](docs/EXECUTION_GATEWAY.md)**: testnet only, dry-run by default, with reconciliation, crash recovery and kill. Tested on a mock exchange, not yet with a real testnet account. See the [runbook](docs/RUNBOOK.md).
 - **[Do common strategies survive fees?](research/RESULTS.md)**: lead-lag and simple market making do not. Funding carry does, but its return has shrunk to about 1% a year in 2026, and it needs no FPGA.
 
+### Inside the Real Alveo U50: 18-Cycle Pipeline & Hardware Kill Veto
+
+![Real Alveo U50 9-block hardware pipeline and same-cycle kill veto animation](docs/screenshots/u50_pipeline_demo.gif)
+
+*Every clock beat above is driven by the real captures verified on `0000:01:00.1` (image `ed4556fd-ba3c-6ade-2c25-5c3f80e79417`, 156.262 MHz counted, 15/15 scenarios and 5,632 beats matching Verilator byte for byte; on-chip RAM replay, MAC-side logic only). Watch the [45 s 1080p 60fps showcase film (MP4)](docs/screenshots/tickforge_showcase_45s.mp4), explore the interactive chip theater & timing war room in the [live portal](https://shameless0817.github.io/tickforge/#u50), or inspect the [unedited 25 s U50 terminal recording (GIF)](docs/screenshots/u50_card_selftest.gif) ([MP4](docs/screenshots/u50_card_selftest.mp4) · [`.cast`](docs/screenshots/u50_card_selftest.cast)).*
+
 ---
 
 ## 3-Minute Quickstart (100% Standalone — Zero Private Dependencies)

@@ -15,8 +15,10 @@ from tickforge.exchange.fees import for_market
 from tickforge.hardware.eda_bridge import load_board_profile
 from tickforge.protocol.wire import MSG_BOOK_SNAPSHOT_L1, MSG_TRADE, read_ticks_bin
 from tickforge.risk.guard import RiskLimits, verify_frozen_contract
+from tickforge.risk.guard_v2 import verify_frozen_contract_v2
 from tickforge.visualizer.portal_template import render_tickforge_portal_html
 from tickforge.visualizer.replay_trace import build_replay
+from tickforge.visualizer.u50_theater import build_u50_theater
 
 
 def _collect_rtl_snippets(repo_root: Path) -> dict[str, str]:
@@ -198,6 +200,8 @@ def build_site_payload(
 
     frozen_dir = root / "hardware" / "frozen"
     frozen_hashes = verify_frozen_contract(frozen_dir)
+    frozen_v2_dir = root / "hardware" / "frozen_v2"
+    frozen_v2_hashes = verify_frozen_contract_v2(frozen_v2_dir) if frozen_v2_dir.is_dir() else {}
     risk_yaml = root / "configs" / "risk_limits.yaml"
     risk_limits = RiskLimits.from_yaml(risk_yaml)
 
@@ -330,6 +334,7 @@ def build_site_payload(
                 "allow_cancel_during_kill_switch": risk_limits.allow_cancel_during_kill_switch,
             },
         },
+        "frozen_contract_v2": {"files": frozen_v2_hashes},
         "boards": boards_clean,
         "strategies": strategies_meta,
         "evaluations": evaluations,
@@ -338,6 +343,7 @@ def build_site_payload(
         "vivado_receipts": vivado_receipts,
         "head_to_head": head_to_head,
         "replay": build_replay(root),
+        "u50_theater": build_u50_theater(root),
         "rtl_snippets": _collect_rtl_snippets(root),
     }
 

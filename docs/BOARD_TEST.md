@@ -35,7 +35,12 @@ the whole card after the run.
 What this does **not** show: the frames came from memory inside the chip. No network port, MAC, transceiver,
 cable or exchange was involved, and those add their own latency. One short run says nothing about hours of
 operation. Receipt and raw captures: `data/u50_card_run/`; `tests/test_card_run.py` compares them again with the
-current reference model.
+current reference model, and `python scripts/u50_receipt_summary.py data/u50_card_run/receipt.json`
+prints a compact summary.
+
+![Real AMD Alveo U50 on-card self-test terminal recording](screenshots/u50_card_selftest.gif)
+
+*25 s unedited terminal recording of a repeat run of the same image on `0000:01:00.1` (156.260 MHz counted, 21.7 W / 76 °C warm board): [MP4](screenshots/u50_card_selftest.mp4) · [asciinema `.cast`](screenshots/u50_card_selftest.cast).*
 
 ## Run in order
 

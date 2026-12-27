@@ -50,6 +50,12 @@ TickForge 把 **量化微结构策略研发** 与 **纳秒级 FPGA 硬件综合*
 - **[下单网关](docs/EXECUTION_GATEWAY.md)**：只连测试网，默认只演练，支持对账、崩溃恢复和急停。已在模拟交易所上测试，尚未用真实测试网账号验证。操作见[上线手册](docs/RUNBOOK.md)。
 - **[常见策略扣费后还能赚钱吗？](research/RESULTS.md)**：领先-滞后和简单做市不能；资金费率套利能，但 2026 年年化已降到约 1%，而且用不上 FPGA。
 
+### 钻进真实的 Alveo U50：18 拍穿芯与硬件急停同拍拦截
+
+![真实 Alveo U50 9 级硬件流水线与急停拦截实卡数据动画](docs/screenshots/u50_pipeline_demo.gif)
+
+*每一拍脉冲均由真实 Alveo U50（`0000:01:00.1`，镜像 `ed4556fd-ba3c-6ade-2c25-5c3f80e79417`）的实测捕获驱动：实测时钟 156.262 MHz，15 个场景共 5,632 拍输出与仿真逐字节一致（片内存储回放，仅含 MAC 侧逻辑，不含网口）。完整 [45 秒 1080p 60fps 产品宣传片（MP4）](docs/screenshots/tickforge_showcase_45s.mp4) · [网页可交互芯片透视与时序排障剧场](https://shameless0817.github.io/tickforge/#u50) · [25 秒无剪辑真卡终端录屏（GIF）](docs/screenshots/u50_card_selftest.gif)（[MP4](docs/screenshots/u50_card_selftest.mp4) · [`.cast`](docs/screenshots/u50_card_selftest.cast)）。*
+
 ---
 
 ## 3 分钟独立上手（零私有依赖）

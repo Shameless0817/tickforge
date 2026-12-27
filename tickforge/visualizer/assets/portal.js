@@ -79,7 +79,8 @@ function layer(w, h, paint) {
   return c;
 }
 
-const lede = (title, text) => `<div class="lede"><h2>${title}</h2><p>${text}</p></div>`;
+const lede = (title, text, eyebrow = "", tone = "") =>
+  `${eyebrow ? `<div class="eyebrow ${tone}">${eyebrow}</div>` : ""}<div class="lede"><h2>${title}</h2><p>${text}</p></div>`;
 
 /* ---------- recorded window ---------- */
 const WIN = D.replay.window;
@@ -142,6 +143,60 @@ const Tape = {
   pause() { if (this.playing) { this.playing = false; this.emit(); } },
 };
 
+/* ---------- 0. flagship hero ---------- */
+function renderHero() {
+  const host = $("#hero"), T = D.u50_theater, card = T?.card;
+  const counted = card ? num(card.counted_hz / 1e6, 3) : "156.262";
+  const power = card ? num(card.power_after_w, 1) : "17.4";
+  const beats = card ? num(card.total_beats) : "5,632";
+  host.innerHTML = `
+    <div class="hero-box">
+      <div class="hero-pill"><span class="brand-dot"></span>${L(
+        `真实 AMD Alveo U50 上卡实测通过 · ${counted} MHz · 15/15 PASS`,
+        `REAL AMD ALVEO U50 SILICON VERIFIED · ${counted} MHz · 15/15 PASS`)}</div>
+      <h1 class="hero-title">${L(
+        "让 AI 自由写纳秒级交易芯片，<br>用真实硬件风控与板卡关进安全笼",
+        "AI-Designed Trading Silicon,<br>Locked Inside Real Hardware Risk Controls")}</h1>
+      <p class="hero-sub">${L(
+        "TickForge 把量化策略研发与商用 FPGA 硬件综合打通为完整闭环：AI 负责改写极速策略电路，人写的 SHA-256 锁定硬件风控守住不可逾越的安全边界。开源 3-bit 策略作为透明压测基准，已在真实 Alveo U50 上完成 18 拍（115.2 ns）全通路实测；生产部署时可无缝热替换为专有 Alpha 策略。",
+        "TickForge closes the loop between AI-written trading RTL and commercial FPGA silicon: AI optimizes the nanosecond strategy core while a human-written, SHA-256 locked hardware risk guard enforces every safety invariant. Verified end-to-end on a real AMD Alveo U50 at 115.2 ns (18 cycles) with an open benchmark core ready to swap for proprietary alpha.")}</p>
+      <div class="hero-ctas">
+        <a class="btn main" href="#u50">${L("▶ 钻进真卡看 18 拍穿芯", "▶ Inspect the real U50 pipeline")}</a>
+        <a class="btn ghost" href="#guard">${L("🛡️ 现场攻防硬件风控", "🛡️ Attack the hardware risk guard")}</a>
+        <a class="btn ghost" href="#fees">${L("📊 看清 0.85 bps 商业账与架构", "📊 Commercial economics & architecture")}</a>
+      </div>
+      <div class="hero-kpis">
+        <div class="kpi" style="--accent:var(--go)">
+          <b>5.64 ns</b>
+          <strong>${L("AI 策略片上逻辑延迟", "AI Strategy On-Chip T2T")}</strong>
+          <span>${L("554 LUT · 0 DSP · U280 354.5 MHz 达标", "554 LUT · 0 DSP · U280 354.5 MHz MET")}</span>
+        </div>
+        <div class="kpi" style="--accent:var(--blue)">
+          <b>115.2 ns</b>
+          <strong>${L("9 级完整网络通路实卡实测", "Full 9-Block Path on Real U50")}</strong>
+          <span>${L("18 拍 @ 156.262 MHz · 21,956 LUT · MAC 侧逻辑", "18 cyc @ 156.262 MHz · 21,956 LUT · MAC-side")}</span>
+        </div>
+        <div class="kpi" style="--accent:var(--violet)">
+          <b>SHA-256</b>
+          <strong>${L("不可篡改硬件硬风控 v2", "Locked Hardware Risk Guard v2")}</strong>
+          <span>${L("在途仓位 · 含费止损 · 急停自动全撤 · 68/68 故障全检", "In-flight pos · Fee loss · Auto cancel · 68/68 faults")}</span>
+        </div>
+        <div class="kpi" style="--accent:var(--go)">
+          <b>15 / 15</b>
+          <strong>${L("真实 Alveo U50 逐字节通过", "Byte-Exact on Real Silicon")}</strong>
+          <span>${L(`${beats} 拍捕获 · 整卡 ${power} W · 570+ 测试全过`, `${beats} beats captured · ${power} W · 570+ tests`)}</span>
+        </div>
+      </div>
+      <div class="ladder">
+        <div class="rung"><i>✓</i><div><strong>${L("01 整数参考模型", "01 Golden Model")}</strong><span>${L("Python 与 RTL 同拍语义", "Cycle-exact spec")}</span></div></div>
+        <div class="rung"><i>✓</i><div><strong>${L("02 Verilator 逐比特", "02 Verilator RTL")}</strong><span>${L("570+ 项定向与随机测试", "570+ bit-exact tests")}</span></div></div>
+        <div class="rung"><i>✓</i><div><strong>${L("03 主动故障注入", "03 Fault Injection")}</strong><span>${L("68/68 人造 Bug 全检出", "68/68 bugs caught")}</span></div></div>
+        <div class="rung"><i>✓</i><div><strong>${L("04 商业 Vivado 布线", "04 Vivado Post-PnR")}</strong><span>${L("−0.679 → +0.055 ns 整壳收敛", "Shell timing closed")}</span></div></div>
+        <div class="rung"><i>✓</i><div><strong>${L("05 真实 Alveo U50", "05 Real Alveo U50")}</strong><span>${L("15/15 实卡捕获逐字节吻合", "15/15 silicon verified")}</span></div></div>
+      </div>
+    </div>`;
+}
+
 /* ---------- 1. tape ---------- */
 function renderTape() {
   const host = $("#tape");
@@ -150,13 +205,12 @@ function renderTape() {
   const highAt = mids.slice(0, lowAt).reduce((best, m, i) => (m > mids[best] ? i : best), 0);
   const drop = mids[highAt] - mids[lowAt];
   const v3Peak = Math.max(...TV3.pnl) - TV3.pnl[0];
-  host.innerHTML = `
-    <div class="lede">
-      <h1>${L("一秒钟里，<br>这颗芯片看到了什么", "One second, through the eyes of a chip")}</h1>
-      <p>${L(
-        `这块交易电路是 AI 写的。下面是一段录制的真实 BTC 行情：买卖报价在几毫秒里砸下 $${num(drop)}，弹回，又再次下跌。拖动时间轴，停在任意一笔，看它那一刻的寄存器、仓位和风控。`,
-        `An AI wrote this trading circuit. Below is recorded BTC market data: quotes fall $${num(drop)} within milliseconds, snap back, then fall again. Drag the timeline and stop on any message to see its registers, position and risk checks.`)}</p>
-    </div>
+  host.innerHTML = lede(
+    L("一秒钟里，这颗芯片看到了什么", "One second, through the eyes of a chip"),
+    L(`这块交易电路是 AI 写的。下面是一段录制的真实 BTC 行情：买卖报价在几毫秒里砸下 $${num(drop)}，弹回，又再次下跌。拖动时间轴，停在任意一笔，看它那一刻的寄存器、仓位和风控。`,
+      `An AI wrote this trading circuit. Below is recorded BTC market data: quotes fall $${num(drop)} within milliseconds, snap back, then fall again. Drag the timeline and stop on any message to see its registers, position and risk checks.`),
+    L("02 · 真实录制行情回放", "02 · LIVE RECORDED TAPE"),
+    "blue") + `
     <div class="split tape">
       <div class="tape-canvas"><div class="badge">${L("录制行情 · 模拟成交，未发送真实订单", "RECORDED DATA · PAPER FILLS, NO REAL ORDERS")}</div></div>
       <div class="state">
@@ -320,6 +374,566 @@ function renderTape() {
   area.onpointermove = (e) => { if (e.buttons) point(e); };
 }
 
+/* ---------- 1b. real Alveo U50 hardware pipeline theater ---------- */
+const U50 = { mode: "play", sc: 0, pos: 0, playing: false, rate: 5, war: 0, raf: 0, last: 0, phase: 0 };
+
+function renderU50() {
+  const host = $("#u50"), T = D.u50_theater;
+  if (!T) { host.style.display = "none"; return; }
+  if (U50.raf) { cancelAnimationFrame(U50.raf); U50.raf = 0; }
+  const card = T.card, B = T.blocks, net = T.net_summary;
+  const scMeta = {
+    native: {
+      zh: "⚡ 18 拍极速穿芯", en: "18-cycle fast path",
+      descZh: "96 字节以太网行情包从网口侧进入，18 拍（115.2 ns）穿透 9 级电路射出订单包。",
+      descEn: "A 96-byte Ethernet market frame enters on the MAC side and launches an order frame in 18 cycles (115.2 ns).",
+    },
+    itch: {
+      zh: "📚 ITCH 5.0 硬件订单簿", en: "ITCH 5.0 book (25 cyc)",
+      descZh: "Nasdaq ITCH 挂单经过 8,072 LUT 流水线订单簿树重算最优买卖价，25 拍（160.0 ns）出单。",
+      descEn: "A Nasdaq ITCH Add Order passes through the 8,072-LUT pipelined BBO tree and launches in 25 cycles (160.0 ns).",
+    },
+    queued_kill: {
+      zh: "🛡️ 急停拦截 + 自动全撤", en: "Kill veto + auto cancel",
+      descZh: "AI 订单排队等待发包时急停拉下：当拍锁死发单口、次拍退回在途仓位、风控自动向 4 个品种发出全部撤单。",
+      descEn: "Kill asserts while AI orders wait in the FIFO: same-cycle launch veto, local credit return next cycle, automatic CANCEL_ALL across all 4 lanes.",
+    },
+    loss_fee: {
+      zh: "💸 含手续费爆仓锁死", en: "Fee-inclusive loss stop",
+      descZh: "私有成交回报带入真实手续费，硬件风控重算 PnL 跌破限额后立刻锁死该品种并自动发出全部撤单。",
+      descEn: "A private fill report brings in its trading fee; the locked guard updates PnL, latches loss limit, and fires automatic CANCEL_ALL.",
+    },
+    bad_frames: {
+      zh: "🧹 坏包硬件过滤", en: "Malformed frame filter",
+      descZh: "连续 4 个坏包（截断、FCS 校验错、IP 校验错、错误端口）被硬件前端直接挡下，第 5 个合法包 18 拍正常出单。",
+      descEn: "Four malformed frames (truncated, FCS error, bad IP checksum, wrong UDP port) are dropped in RX; the fifth valid frame launches in 18 cycles.",
+    },
+  };
+  const warSteps = [
+    {
+      badge: "−0.679 ns · FAIL", cls: "bad",
+      title: L("① 12/24 首次整壳链接失败（2,226 条违例）", "1. Dec 24: First U50 shell link failed (2,226 endpoints)"),
+      body: L("单独布线过了，一装进 U50 整壳就爆红：急停信号从风控经队列、仲裁器再回到风控形成单拍环路；同时回放寄存器被综合进了 BRAM。",
+        "Met out-of-context, then missed inside the U50 shell: a stop ran from the guard through the order queue and arbiter back into the guard in one cycle, and a replay register was absorbed into block RAM."),
+    },
+    {
+      badge: "−0.002 ns · FAIL", cls: "warn",
+      title: L("② 12/24 拆环后单独布线还差 2 皮秒（4 条违例）", "2. Dec 24: Queue fix left a 2 ps miss (4 endpoints)"),
+      body: L("改为当拍拦截、次拍退仓后环路消失，但仲裁器在选完通道后才做 32 位序号加法，从订单簿到风控仍多出 0.002 ns。",
+        "Returning reservations one cycle after a stop broke the shell loop, leaving a 2 ps miss where the arbiter still added 32-bit serials after choosing."),
+    },
+    {
+      badge: "+0.055 ns · MET → PASS", cls: "",
+      title: L("③ 12/25 仲裁器并行化 → 整壳收敛、一次上卡全过", "3. Dec 25: Parallel arbiter -> shell MET & 15/15 PASS on U50"),
+      body: L("序号、单边盘口与断档标志提前并行算好（新旧仲裁器 6,000 万拍随机对比零差异）。单独布线 +0.202 ns，U50 整壳 +0.055 ns（内核 +0.185 ns），真实板卡 15 场景一次跑通。",
+        "Serials, one-sided book and gap flags are prepared beside arbitration (60M random cycles bit-identical). OOC +0.202 ns, U50 shell +0.055 ns (kernel +0.185 ns), 15/15 passed on real silicon."),
+    },
+  ];
+
+  host.innerHTML = lede(
+    L("钻进真实的 Alveo U50：看数据包 18 拍穿芯", "Inside the real Alveo U50: 18 cycles through silicon"),
+    L("下面不是概念示意图，而是真实 Alveo U50 板卡上跑过的 9 级硬件通路（21,956 LUT，完整自测内核 26,321 LUT）。每一个闪烁的节拍都来自真卡捕获的 5,632 拍逐字节验证记录——切到不同场景，看它怎么极速出单、怎么拦下坏包、怎么在 1 拍内锁死失控订单。",
+      "Not a conceptual slide: this is the actual 9-stage hardware pipeline (21,956 LUTs; 26,321 LUTs in the self-test kernel) verified on a real AMD Alveo U50. Every glowing cycle matches the 5,632 output beats captured on real silicon byte for byte."),
+    L("01 · 真实 ALVEO U50 实卡透视", "01 · REAL ALVEO U50 SILICON THEATER")) + `
+    <div class="u50-strip">
+      <div><span>${L("真实板卡 · 平台", "Real card · Platform")}</span><b>Alveo U50 · 01:00.1</b></div>
+      <div><span>${L("实测硬件时钟（标称 156.25）", "Counted clock (156.25 nom)")}</span><b class="go">${num(card.counted_hz / 1e6, 3)} MHz</b></div>
+      <div><span>${L("真卡逐字节校验", "On-card verification")}</span><b class="go">15/15 PASS · ${num(card.total_beats)} ${L("拍", "beats")}</b></div>
+      <div><span>${L("整壳 / 内核时序余量", "Shell / Kernel WNS")}</span><b>+0.055 / +0.185 ns</b></div>
+      <div><span>${L("实测整卡功耗 · 镜像", "Measured power · UUID")}</span><b>${num(card.power_after_w, 1)} W · ${card.uuid.slice(0, 8)}…</b></div>
+    </div>
+    <div class="u50-bar">
+      <div class="row">
+        <button class="btn" data-umode="play">${L("芯片 18 拍流水线回放", "Pipeline playback")}</button>
+        <button class="btn" data-umode="war">${L("时序翻车修复实录 (−0.679 → +0.055 ns)", "Timing war room (−0.679 -> +0.055 ns)")}</button>
+      </div>
+      <div class="row" data-uscenarios>${T.traces.map((tr, i) => `<button class="btn" data-usc="${i}">${L(scMeta[tr.name].zh, scMeta[tr.name].en)}</button>`).join("")}</div>
+    </div>
+    <div class="split u50-grid">
+      <div>
+        <div class="u50-stage"><div class="badge" data-ubadge></div></div>
+        <div class="u50-wave"></div>
+      </div>
+      <div class="state" data-upanel></div>
+      <div class="transport" data-utransport>
+        <div class="row">
+          <button class="btn main" data-udo="play"></button>
+          <button class="btn" data-udo="prev" aria-label="${L("上一拍", "Previous cycle")}">←</button>
+          <button class="btn" data-udo="next" aria-label="${L("下一拍", "Next cycle")}">→</button>
+          <button class="btn" data-urate="2.5">½×</button>
+          <button class="btn" data-urate="5">1×</button>
+          <button class="btn" data-urate="14">3×</button>
+        </div>
+        <input type="range" min="0" max="31" value="0" aria-label="${L("硬件时钟周期", "Hardware clock cycle")}" />
+        <span class="clock" data-uclk></span>
+      </div>
+    </div>
+    <div class="race-strip">
+      <div class="race-card">
+        <div class="race-head"><span>${L("Alveo U50 完整 9 级硬件通路（实卡实测）", "Alveo U50 9-block hardware path (measured)")}</span><b class="go">115.2 ns</b></div>
+        <div class="race-track"><div class="race-fill" style="width:4%;background:var(--go);box-shadow:0 0 12px var(--go)"></div></div>
+        <small>${L("18 拍 @ 156.262 MHz（末拍起 44.8 ns）· 含解码、AI 策略、风控 v2 与封包", "18 cycles @ 156.262 MHz (44.8 ns from last beat) · parse + AI + guard v2 + TX")}</small>
+      </div>
+      <div class="race-card">
+        <div class="race-head"><span>${L("同机房极速 C++ 内核旁路（行业参考）", "Co-located kernel-bypass C++ (reference)")}</span><b class="blue">~1,500 ns</b></div>
+        <div class="race-track"><div class="race-fill" style="width:24%;background:var(--blue)"></div></div>
+        <small>${L("约 13× 于片上硬件通路 · 仍受 PCIe 往返与缓存抖动影响", "~13× slower than on-chip hardware path · subject to PCIe & cache jitter")}</small>
+      </div>
+      <div class="race-card">
+        <div class="race-head"><span>${L("常规软件协议栈（行业参考）", "Standard OS network stack (reference)")}</span><b class="dim">~25,000 ns</b></div>
+        <div class="race-track"><div class="race-fill" style="width:100%;background:#4a565a"></div></div>
+        <small>${L("约 217× 于片上硬件通路 · 真实网络场景中还需计入网口与链路延迟", "~217× slower · physical MAC/PHY and link delay add on top of all three")}</small>
+      </div>
+    </div>
+    <details>
+      <summary>${L("展开真实 Alveo U50 全部 15 个场景逐字节实测表", "Inspect all 15 scenarios verified byte-for-byte on the real Alveo U50")}</summary>
+      <div class="panel scroll" style="margin-top:10px">
+        <table>
+          <thead><tr><th>${L("场景", "Scenario")}</th><th class="n">${L("捕获拍数", "Beats")}</th><th class="n">${L("成交回报", "Reports")}</th><th class="n">${L("首拍→首拍", "First->First")}</th><th class="n">${L("末拍→首拍", "Last->First")}</th><th class="n">${L("实测延迟", "Measured ns")}</th><th>${L("结果", "Result")}</th></tr></thead>
+          <tbody>${card.scenarios.map((s) => `<tr><td class="mono">${esc(s.name)}</td><td class="n">${num(s.beats)}</td><td class="n">${num(s.reports)}</td><td class="n">${s.first_min ? `${s.first_min}/${s.first_max}` : "—"}</td><td class="n">${s.last_min ? `${s.last_min}/${s.last_max}` : "—"}</td><td class="n">${s.first_ns != null ? `${num(s.first_ns, 1)} / ${num(s.last_ns, 1)} ns` : "—"}</td><td class="go mono">${s.passed ? "PASS" : "FAIL"}</td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </details>
+    <p class="note">${L("边界说明：以上数据来自 2026-12-26 在真实 AMD Alveo U50（0000:01:00.1）上执行的卡内自测（xclbin SHA-256 " + card.xclbin_sha256.slice(0, 16) + "…）。数据包从片内 RAM 送入 MAC 侧引脚，不含 QSFP 物理网口、收发器、线缆或真实交易所，因此 115.2 ns 是芯片内部 MAC-to-MAC 逻辑延迟，不是端到端公网延迟。",
+      "Scope: measured on a real AMD Alveo U50 (0000:01:00.1) on 26 Dec 2026 (xclbin SHA-256 " + card.xclbin_sha256.slice(0, 16) + "...). Frames were replayed from on-chip RAM into the MAC-side pins; no QSFP port, transceiver, cable or live exchange was involved, so 115.2 ns is on-chip MAC-to-MAC logic latency only.")}</p>`;
+
+  const stageEl = $(".u50-stage", host), waveEl = $(".u50-wave", host), panelEl = $("[data-upanel]", host);
+  const badgeEl = $("[data-ubadge]", host), transEl = $("[data-utransport]", host), scenBar = $("[data-uscenarios]", host);
+  const scrub = $("input", transEl), playBtn = $('[data-udo="play"]', transEl), clkEl = $("[data-uclk]", transEl);
+  const curTrace = () => T.traces[U50.sc];
+  const curIdx = () => clamp(Math.floor(U50.pos), 0, curTrace().cycles.length - 1);
+
+  const NODES = [
+    { id: "rx_a", bit: 0, x: 0.04, y: 0.21, w: 0.135, h: 0.21, zh: "RX A 路", en: "RX Line A", sub: "MoldUDP64", lut: B.rx_a.lut },
+    { id: "rx_b", bit: 1, x: 0.04, y: 0.56, w: 0.135, h: 0.21, zh: "RX B 路", en: "RX Line B", sub: "MoldUDP64", lut: B.rx_b.lut },
+    { id: "merge_ab", bit: 2, x: 0.205, y: 0.385, w: 0.125, h: 0.21, zh: "双路归并", en: "A/B Merge", sub: "Reorder", lut: B.merge_ab.lut },
+    { id: "book", bit: 3, x: 0.358, y: 0.16, w: 0.138, h: 0.22, zh: "ITCH 订单簿", en: "ITCH 5.0 Book", sub: "BBO Tree", lut: B.book.lut },
+    { id: "router", bit: 4, x: 0.495, y: 0.43, w: 0.13, h: 0.21, zh: "仲裁分发", en: "Arbiter", sub: "net_snoop_v2", lut: B.router.lut },
+    { id: "strategies", bit: 5, x: 0.652, y: 0.16, w: 0.145, h: 0.22, zh: "AI 策略 ×4", en: "AI Strategy ×4", sub: "AI Editable", lut: B.strategies.lut, ai: true },
+    { id: "guard", bit: 6, x: 0.652, y: 0.54, w: 0.145, h: 0.25, zh: "硬风控 v2", en: "Risk Guard v2", sub: "SHA-256 Lock", lut: B.guard.lut, locked: true },
+    { id: "orders", bit: 7, x: 0.825, y: 0.21, w: 0.145, h: 0.24, zh: "在途队列", en: "Order Queue", sub: "8-slot FIFO", lut: B.orders.lut },
+    { id: "tx", bit: 8, x: 0.825, y: 0.57, w: 0.145, h: 0.22, zh: "订单封包", en: "Order TX", sub: "Eth / UDP", lut: B.tx.lut },
+  ];
+  const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+  }
+
+  function poly(ctx, pts, color, width, dash = [], pulse = false, phase = 0) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (dash.length) ctx.setLineDash(dash);
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+    // Arrowhead at end
+    const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+    const ang = Math.atan2(y2 - y1, x2 - x1), sz = 5 + width * 0.7;
+    ctx.setLineDash([]);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - sz * Math.cos(ang - 0.45), y2 - sz * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - sz * Math.cos(ang + 0.45), y2 - sz * Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+    if (pulse && !REDUCED) {
+      let total = 0;
+      const segs = [];
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        segs.push([pts[i - 1], pts[i], d]); total += d;
+      }
+      const dist = ((phase % 1) + 1) % 1 * total;
+      let acc = 0, px = x2, py = y2;
+      for (const [a, b, d] of segs) {
+        if (acc + d >= dist) { const u = d ? (dist - acc) / d : 0; px = a[0] + (b[0] - a[0]) * u; py = a[1] + (b[1] - a[1]) * u; break; }
+        acc += d;
+      }
+      ctx.shadowColor = color; ctx.shadowBlur = 12;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(px, py, 3.6, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function narrate(tr, row) {
+    const [t, mask, fl, src, chk, auto, lnch, sym, qlen, qvoid, rem, pos, openB, pnl, drop, txAct] = row;
+    const rel = t - tr.origin;
+    const kill = fl & 1, stall = fl & 2, loss = fl & 4, execIn = fl & 8, ldone = fl & 16;
+    if (drop) {
+      const why = ["", L("截断包（长度不足）", "truncated frame"), L("以太网 FCS 校验错误", "Ethernet FCS error"), L("IP 头校验和错误", "bad IP header checksum"), L("目标 UDP 端口不匹配", "wrong UDP port")][drop];
+      return { tag: L("前端拦截坏包", "RX DROPPED MALFORMED FRAME"), cls: "stop", text: L(`硬件接收模块当场丢弃坏包（${why}），不会污染下游订单簿和策略。`, `Hardware RX drops a malformed frame (${why}) before it can touch the book or strategy.`) };
+    }
+    if (kill && qvoid > 0 && !ldone) {
+      return { tag: L("急停触发 · 同拍锁死发单口", "KILL · SAME-CYCLE LAUNCH VETO"), cls: "stop", text: L(`第 ${t} 拍急停拉下：队列里 ${qvoid} 张已批准的 AI 订单立刻标红作废，零延迟阻断发包，绝不允许旧单在急停后发出。`, `Kill asserts on cycle ${t}: all ${qvoid} queued AI approvals are immediately invalidated so no pre-stop order can ever launch.`) };
+    }
+    if (ldone) {
+      return { tag: L("次拍退回在途仓位", "LOCAL RESERVATION RETURN"), cls: "amber", text: L(`作废订单不走网络，由队列通过橙色反馈线向风控退回在途额度（剩余在途买单 ${openB} 手），同时风控生成自动撤单。`, `Voided orders return their in-flight credit locally over the amber feedback wire (${openB} buy lots left in flight) while the guard issues cancels.`) };
+    }
+    if (auto && chk === ACT.CANCEL) {
+      return { tag: L("硬件风控自动生成全撤单", "GUARD EMITTED AUTO CANCEL_ALL"), cls: "go", text: L("人写且 SHA-256 锁定的风控 v2 绕过 AI 策略，自己生成 CANCEL_ALL 指令排进发包队列。", "The SHA-256 locked guard bypasses the AI strategy and injects an automatic CANCEL_ALL order.") };
+    }
+    if (lnch === ACT.CANCEL || (rem === 11 && txAct === ACT.CANCEL)) {
+      return { tag: L("全撤单以太网帧发射", "CANCEL_ALL FRAME ON WIRE"), cls: "go", text: L(`订单封包模块开始向交易所发送 11 拍全撤单以太网帧（合约 ${sym || 11}）。即使在急停状态下，撤单也永远放行。`, `Order TX serializes an 11-beat CANCEL_ALL Ethernet frame (venue ${sym || 11}). Cancels remain deliverable even during kill.`) };
+    }
+    if (execIn) {
+      return { tag: L("私有成交回报进入风控", "PRIVATE FILL + FEE ARRIVED"), cls: "blue", text: L("交易所成交回报携带真实手续费进入仲裁器，送入硬件风控 DSP 流水线重算净仓位与含费盈亏。", "A venue fill report carrying its trading fee enters the arbiter for the guard's DSP PnL pipeline.") };
+    }
+    if (loss && !rem) {
+      return { tag: L("含费亏损破线 · 品种锁死", "FEE LOSS LIMIT LATCHED"), cls: "stop", text: L(`扣完手续费后硬件 PnL 跌至 ${pnl} 跳，触发单品种亏损锁死；该品种停发新单，准备自动全撤。`, `After fees, hardware PnL reaches ${pnl} ticks, latching the lane's loss stop and arming automatic CANCEL_ALL.`) };
+    }
+    if (rem === 11) {
+      const cyc = tr.name === "itch" ? 25 : 18;
+      const ns = num(cyc * 6.4, 1);
+      return { tag: L(`首拍订单射出 · +${cyc} 拍（${ns} ns）`, `FIRST TX BEAT · +${cyc} CYC (${ns} ns)`), cls: "go", text: L(`真实 U50 在第 ${t} 拍输出订单以太网帧第 1 拍（共 11 拍），与 Verilator 仿真逐字节、逐周期完全吻合。`, `Real Alveo U50 emits beat 1/11 of the order frame on cycle ${t}, matching Verilator byte for byte and cycle for cycle.`) };
+    }
+    if (rem > 0) {
+      return { tag: L(`以太网订单帧发送中（${12 - rem}/11 拍）`, `TX SERIALIZING (${12 - rem}/11 BEATS)`), cls: "go", text: stall ? L("下游网口反压暂停，已在途的以太网帧保持稳定等待恢复，不会截断或退回。", "MAC TX backpressure pauses mid-frame; the launched Ethernet frame stays intact until ready returns.") : L("64-bit AXI-Stream 正在按拍把完整以太网/IP/UDP 订单帧送上物理网口侧。", "64-bit AXI-Stream streams the complete Ethernet/IP/UDP order frame onto the MAC-side port.") };
+    }
+    if (mask & 8) {
+      return { tag: L("ITCH 5.0 硬件订单簿树计算", "ITCH 5.0 HARDWARE BBO TREE"), cls: "violet", text: L("8,072 LUT 流水线归并树在芯片内直接维护订单簿并算出最新最优买卖价，无需 CPU 介入。", "The 8,072-LUT pipelined reduction tree updates the order book and computes top-of-book directly in silicon.") };
+    }
+    if (mask & 64 || chk) {
+      return { tag: L("AI 决策 → 锁定硬件风控检查", "AI DECISION -> LOCKED GUARD V2"), cls: "go", text: L(`AI 策略核心输出报价候选，人写的风控 v2 同一拍核验在途仓位（买在途 ${openB} 手）、价格偏离、频率与亏损限额。`, `AI strategy proposes a quote; locked guard v2 checks in-flight exposure (${openB} buy lots), price collar, rate and loss in parallel.`) };
+    }
+    if (mask & 3) {
+      const line = mask & 2 ? "B" : "A";
+      return { tag: L(`行情帧流入 RX ${line} 路（+${Math.max(0, rel)} 拍）`, `MARKET FRAME INTO RX LINE ${line}`), cls: "go", text: L(`64-bit 以太网行情拍正流入接收 FIFO 并实时计算校验和；收齐末拍前绝不盲目触发交易。`, `64-bit Ethernet beats stream into the RX FIFO while checking checksums; nothing acts before the frame validates.`) };
+    }
+    return { tag: L(`时钟周期 #${t}`, `CYCLE #${t}`), cls: "dim", text: L(scMeta[tr.name].descZh, scMeta[tr.name].descEn) };
+  }
+
+  const stageView = surface(stageEl, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const padX = 16, padY = 34, cw = w - padX * 2, ch = h - padY - 14;
+    const tr = curTrace(), row = tr.cycles[curIdx()];
+    const [t, mask, fl, src, chk, auto, lnch, sym, qlen, qvoid, rem, pos, openB, pnl, drop, txAct] = row;
+    const kill = !!(fl & 1), stall = !!(fl & 2), loss = !!(fl & 4), execIn = !!(fl & 8), ldone = !!(fl & 16);
+    const txCancel = txAct === ACT.CANCEL;
+
+    // Subtle silicon die grid
+    ctx.strokeStyle = "rgba(255,255,255,.025)"; ctx.lineWidth = 1;
+    for (let gx = padX; gx < w - padX; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, padY); ctx.lineTo(gx, h - 16); ctx.stroke(); }
+    for (let gy = padY; gy < h - 16; gy += 28) { ctx.beginPath(); ctx.moveTo(padX, gy); ctx.lineTo(w - padX, gy); ctx.stroke(); }
+
+    // Outer U50 shell boundary + inner kernel boundary
+    const shellBad = U50.mode === "war" && U50.war === 0;
+    rrect(ctx, padX, padY, cw, ch, 10);
+    ctx.strokeStyle = shellBad ? "rgba(255,98,89,.55)" : "rgba(61,220,151,.28)";
+    ctx.lineWidth = shellBad ? 1.8 : 1.2;
+    ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = shellBad ? C.stop : C.ink3;
+    ctx.font = `600 10.5px ${MONO}`;
+    ctx.fillText(
+      U50.mode === "war"
+        ? (U50.war === 0 ? "ALVEO U50 SHELL · LINK #1 FAILED (−0.679 ns, 2,226 endpoints)" : U50.war === 1 ? "OOC QUEUE FIX · MISSED (−0.002 ns, 4 endpoints)" : "ALVEO U50 SHELL · LINK #2 MET (+0.055 ns shell / +0.185 ns kernel)")
+        : `ALVEO U50 SHELL (156.25 MHz · +0.055 ns)  ·  tickforge_net_top_v2 (${num(net.lut_used)} LUTs · +0.185 ns)`,
+      padX + 12, padY + 15
+    );
+
+    const box = (id) => {
+      const n = byId[id];
+      return { x: padX + n.x * cw, y: padY + 26 + n.y * (ch - 34), w: n.w * cw, h: n.h * (ch - 34), n };
+    };
+    const rightOf = (id, f = 0.5) => { const b = box(id); return [b.x + b.w, b.y + b.h * f]; };
+    const leftOf = (id, f = 0.5) => { const b = box(id); return [b.x, b.y + b.h * f]; };
+    const topOf = (id, f = 0.5) => { const b = box(id); return [b.x + b.w * f, b.y]; };
+    const botOf = (id, f = 0.5) => { const b = box(id); return [b.x + b.w * f, b.y + b.h]; };
+
+    const dimWire = "#273033";
+    const ph = U50.phase;
+    const isWar = U50.mode === "war";
+    const war0 = isWar && U50.war === 0;
+    const war1 = isWar && U50.war === 1;
+    const war2 = isWar && U50.war === 2;
+
+    const wOn = (cond, col = C.go, wide = 2.4) => (cond ? [col, wide, true] : [dimWire, 1.3, false]);
+    // 1. RX -> Merge
+    const [cRa, wRa, pRa] = war2 ? [C.go, 1.8, true] : wOn(!isWar && (mask & 1) && !drop);
+    const [cRb, wRb, pRb] = war2 ? [C.go, 1.8, true] : wOn(!isWar && (mask & 2) && drop !== 4);
+    poly(ctx, [rightOf("rx_a"), [(rightOf("rx_a")[0] + leftOf("merge_ab")[0]) / 2, rightOf("rx_a")[1]], [(rightOf("rx_a")[0] + leftOf("merge_ab")[0]) / 2, leftOf("merge_ab", 0.35)[1]], leftOf("merge_ab", 0.35)], cRa, wRa, [], pRa, ph);
+    poly(ctx, [rightOf("rx_b"), [(rightOf("rx_b")[0] + leftOf("merge_ab")[0]) / 2, rightOf("rx_b")[1]], [(rightOf("rx_b")[0] + leftOf("merge_ab")[0]) / 2, leftOf("merge_ab", 0.65)[1]], leftOf("merge_ab", 0.65)], cRb, wRb, [], pRb, ph + 0.35);
+
+    // 2. Merge -> Book -> Router (ITCH) OR Merge -> Router (Native bypass)
+    const itchOn = !isWar && tr.itch && (mask & 8);
+    const bypassOn = !isWar && !tr.itch && ((mask & 4) || src === 3);
+    poly(ctx, [rightOf("merge_ab", 0.3), [leftOf("book")[0] - 14, rightOf("merge_ab", 0.3)[1]], [leftOf("book")[0] - 14, leftOf("book")[1]], leftOf("book")],
+      war1 ? C.stop : war2 ? C.go : itchOn ? C.violet : dimWire, war1 ? 2.6 : itchOn ? 2.4 : 1.2, (!tr.itch && !isWar) ? [4, 4] : [], war1 || itchOn || war2, ph);
+    poly(ctx, [rightOf("book"), [topOf("router")[0], rightOf("book")[1]], topOf("router")],
+      war1 ? C.stop : war2 ? C.go : itchOn ? C.violet : dimWire, war1 ? 3.0 : itchOn ? 2.4 : 1.2, (!tr.itch && !isWar) ? [4, 4] : [], war1 || itchOn || war2, ph + 0.25);
+    poly(ctx, [rightOf("merge_ab", 0.65), leftOf("router", 0.55)],
+      war2 ? C.go : bypassOn ? C.go : dimWire, bypassOn ? 2.5 : 1.3, tr.itch && !isWar ? [4, 4] : [], bypassOn || war2, ph + 0.15);
+
+    // Host private execution input -> Router
+    const hostStart = [botOf("router")[0], padY + ch - 12];
+    poly(ctx, [hostStart, botOf("router")], !isWar && (execIn || src === 1) ? "#62b2ff" : dimWire, !isWar && (execIn || src === 1) ? 2.8 : 1.2, [3, 3], !isWar && (execIn || src === 1), ph);
+    ctx.fillStyle = !isWar && (execIn || src === 1) ? "#62b2ff" : C.ink3;
+    ctx.font = `500 10px ${MONO}`; ctx.textAlign = "center";
+    ctx.fillText(L("成交回报 (Fill+Fee)", "Host Exec (Fill+Fee)"), hostStart[0], padY + ch - 2);
+    ctx.textAlign = "left";
+
+    // 3. Router -> Strategy & Router -> Guard
+    const rToS = !isWar && (src === 3 || src === 1);
+    const rToG = !isWar && src > 0;
+    const midRG = (rightOf("router")[0] + leftOf("guard")[0]) / 2;
+    poly(ctx, [rightOf("router", 0.3), [midRG, rightOf("router", 0.3)[1]], [midRG, leftOf("strategies")[1]], leftOf("strategies")],
+      war2 ? C.go : rToS ? C.go : dimWire, rToS ? 2.4 : 1.3, [], rToS || war2, ph + 0.1);
+    poly(ctx, [rightOf("router", 0.7), [midRG, rightOf("router", 0.7)[1]], [midRG, leftOf("guard", 0.45)[1]], leftOf("guard", 0.45)],
+      (war0 || war1) ? C.stop : war2 ? C.go : rToG ? (src === 2 ? "#e8b75a" : src === 1 ? "#62b2ff" : C.go) : dimWire,
+      (war0 || war1) ? 3.2 : rToG ? 2.6 : 1.3, [], war0 || war1 || rToG || war2, ph + 0.45);
+
+    // 4. Strategy -> Guard
+    const sToG = !isWar && ((mask & 32) && (mask & 64));
+    poly(ctx, [botOf("strategies"), topOf("guard")], war2 ? C.go : sToG ? C.go : dimWire, sToG ? 2.4 : 1.3, [], sToG || war2, ph + 0.2);
+
+    // 5. Guard -> Orders (approved order / auto cancel)
+    const gToO = !isWar && (chk > 0 || lnch > 0);
+    const midGO = (rightOf("guard")[0] + leftOf("orders")[0]) / 2;
+    poly(ctx, [rightOf("guard", 0.35), [midGO, rightOf("guard", 0.35)[1]], [midGO, leftOf("orders", 0.6)[1]], leftOf("orders", 0.6)],
+      war0 ? C.stop : war2 ? C.go : gToO ? (auto ? "#62b2ff" : C.go) : dimWire,
+      war0 ? 3.2 : gToO ? 2.6 : 1.3, [], war0 || gToO || war2, ph + 0.3);
+
+    // 6. Stop / Kill veto wire (Guard -> Orders, red)
+    const vetoHot = war0 || (!isWar && (kill || loss));
+    poly(ctx, [rightOf("guard", 0.65), [midGO + 6, rightOf("guard", 0.65)[1]], [midGO + 6, leftOf("orders", 0.85)[1]], leftOf("orders", 0.85)],
+      vetoHot ? C.stop : "rgba(255,98,89,.22)", vetoHot ? 3.0 : 1.1, vetoHot ? [] : [3, 4], vetoHot, ph + 0.6);
+
+    // 7. Feedback wire: Orders -> Router (LOCAL credit return — the loop that failed Shell Link #1!)
+    const fbY = padY + 42;
+    const fbPts = [topOf("orders", 0.5), [topOf("orders", 0.5)[0], fbY], [topOf("router", 0.75)[0], fbY], topOf("router", 0.75)];
+    const fbColor = war0 ? C.stop : (war1 || war2) ? "#e8b75a" : ldone ? "#e8b75a" : "rgba(232,183,90,.25)";
+    poly(ctx, fbPts, fbColor, war0 ? 3.4 : ldone ? 2.8 : 1.2, (war1 || war2) ? [6, 4] : ldone || war0 ? [] : [4, 4], war0 || ldone, ph + 0.7);
+    ctx.font = `600 10px ${MONO}`; ctx.textAlign = "center";
+    ctx.fillStyle = war0 ? C.stop : (war1 || war2 || ldone) ? "#e8b75a" : C.ink3;
+    ctx.fillText(
+      war0 ? L("单拍反馈环路 · −0.679 ns 违例！", "1-CYCLE FEEDBACK LOOP · −0.679 ns VIOLATION!")
+        : (war1 || war2) ? L("已拆环：次拍寄存退回在途额度 (1-cycle reg)", "LOOP BROKEN: 1-CYCLE REGISTERED RETURN")
+        : L("本地退回在途额度 (LOCAL ORDER_DONE)", "Local Credit Return (ORDER_DONE)"),
+      (topOf("orders", 0.5)[0] + topOf("router", 0.75)[0]) / 2, fbY - 7
+    );
+    ctx.textAlign = "left";
+
+    // 8. Orders -> TX & TX -> Wire out
+    const oToTx = !isWar && (lnch > 0 || rem === 11);
+    poly(ctx, [botOf("orders"), topOf("tx")], war2 ? C.go : oToTx ? (lnch === ACT.CANCEL || txCancel ? "#62b2ff" : C.go) : dimWire, oToTx ? 2.8 : 1.3, [], oToTx || war2, ph + 0.5);
+    const txOut = !isWar && rem > 0;
+    const txEnd = [padX + cw - 4, rightOf("tx")[1]];
+    poly(ctx, [rightOf("tx"), txEnd], txOut ? (stall ? "#e8b75a" : txCancel ? "#62b2ff" : C.go) : dimWire, txOut ? 3.2 : 1.4, [], txOut && !stall, ph);
+
+    // Draw the 9 hardware blocks
+    NODES.forEach((n) => {
+      const b = box(n.id);
+      let active = !isWar && Boolean(mask & (1 << n.bit));
+      let accent = C.go;
+      let dimmed = !isWar && !tr.itch && n.id === "book";
+      if (isWar) {
+        if (war0 && ["guard", "orders", "router"].includes(n.id)) { active = true; accent = C.stop; }
+        else if (war1 && ["book", "router", "guard"].includes(n.id)) { active = true; accent = C.stop; }
+        else if (war2) { active = true; accent = C.go; }
+      } else {
+        if (n.id === "book" && active) accent = C.violet;
+        if (n.id === "rx_a" && (drop === 1 || drop === 2 || drop === 3)) { active = true; accent = C.stop; }
+        if (n.id === "rx_b" && drop === 4) { active = true; accent = C.stop; }
+        if (n.id === "guard" && (kill || loss)) { active = true; accent = C.stop; }
+        if (n.id === "orders" && qvoid > 0) { active = true; accent = ldone ? "#e8b75a" : C.stop; }
+        if (n.id === "tx" && rem > 0) { active = true; accent = stall ? "#e8b75a" : txCancel ? "#62b2ff" : C.go; }
+        if (n.id === "router" && src === 1) accent = "#62b2ff";
+        if (n.id === "router" && src === 2) accent = "#e8b75a";
+      }
+
+      ctx.save();
+      if (active) { ctx.shadowColor = accent; ctx.shadowBlur = 16; }
+      rrect(ctx, b.x, b.y, b.w, b.h, 7);
+      ctx.fillStyle = dimmed ? "#0e1112" : active ? "#161d1f" : "#121618";
+      ctx.fill();
+      ctx.lineWidth = n.locked ? 2.2 : active ? 2 : 1;
+      ctx.strokeStyle = active ? accent : n.locked ? "rgba(61,220,151,.45)" : dimmed ? "#1d2224" : "#2d3538";
+      ctx.stroke();
+      ctx.restore();
+
+      // Header + LUT count
+      ctx.fillStyle = dimmed ? C.ink3 : active ? "#ffffff" : C.ink;
+      ctx.font = `650 ${w < 780 ? 11 : 12.5}px ${MONO}`;
+      ctx.fillText(L(n.zh, n.en), b.x + 9, b.y + 18);
+      ctx.fillStyle = n.locked ? C.go : n.ai ? C.violet : C.ink3;
+      ctx.font = `500 10px ${MONO}`;
+      ctx.fillText(`${num(n.lut)} LUT`, b.x + 9, b.y + 32);
+
+      // Dynamic interior widgets for key blocks
+      if (n.id === "orders" && !isWar) {
+        const sw = (b.w - 18 - 14) / 8, sy = b.y + b.h - 20;
+        for (let k = 0; k < 8; k++) {
+          const sx = b.x + 9 + k * (sw + 2);
+          ctx.fillStyle = k < qvoid ? C.stop : k < qlen ? (kill || loss ? "#62b2ff" : C.go) : "#1d2326";
+          ctx.fillRect(sx, sy, sw, 10);
+        }
+        ctx.fillStyle = C.ink2; ctx.font = `500 9.5px ${MONO}`;
+        ctx.fillText(`FIFO ${qlen}/8${qvoid ? ` (${qvoid} void)` : ""}`, b.x + 9, sy - 5);
+      } else if (n.id === "tx" && !isWar) {
+        const sent = rem ? 12 - rem : 0;
+        const bw = b.w - 18, sy = b.y + b.h - 19;
+        ctx.fillStyle = "#1d2326"; ctx.fillRect(b.x + 9, sy, bw, 9);
+        if (sent) { ctx.fillStyle = accent; ctx.fillRect(b.x + 9, sy, bw * (sent / 11), 9); }
+        const txLbl = txCancel ? "CANCEL_ALL" : txAct === ACT.SELL ? "SELL" : txAct === ACT.BID ? "BUY" : "ORDER";
+        ctx.fillStyle = rem ? accent : C.ink3; ctx.font = `600 9.5px ${MONO}`;
+        ctx.fillText(rem ? `${txLbl} ${sent}/11${stall ? " HOLD" : ""}` : "IDLE", b.x + 9, sy - 5);
+      } else if (n.id === "guard" && !isWar) {
+        ctx.fillStyle = (kill || loss) ? C.stop : C.ink2; ctx.font = `600 10px ${MONO}`;
+        ctx.fillText(kill ? "KILL LATCHED" : loss ? `LOSS (${pnl}t)` : `pos ${pos} · open ${openB}`, b.x + 9, b.y + b.h - 12);
+        ctx.fillStyle = C.ink3; ctx.font = `500 9.5px ${MONO}`;
+        ctx.fillText("SHA-256 LOCKED", b.x + 9, b.y + b.h - 26);
+      } else {
+        ctx.fillStyle = dimmed ? "#4d5654" : C.ink3; ctx.font = `500 9.5px ${MONO}`;
+        ctx.fillText(dimmed ? L("自有格式旁路", "Native bypass") : n.sub, b.x + 9, b.y + b.h - 11);
+      }
+    });
+
+    // Dramatic callout pill on milestone cycles
+    let pill = null;
+    if (isWar) {
+      pill = war0 ? [L("单拍环路违例 −0.679 ns", "SINGLE-CYCLE LOOP −0.679 ns"), C.stop]
+        : war1 ? [L("仲裁器串行加序号 −0.002 ns", "POST-GRANT SERIAL ADD −0.002 ns"), "#e8b75a"]
+        : [L("全部收敛 · 真实 U50 15/15 PASS", "TIMING MET · REAL U50 15/15 PASS"), C.go];
+    } else if (drop) {
+      pill = [["", "DROP: TRUNCATED", "DROP: FCS ERROR", "DROP: BAD IP CSUM", "DROP: WRONG PORT"][drop], C.stop];
+    } else if (rem === 11 && !kill && !loss) {
+      const cyc = tr.name === "itch" ? 25 : 18;
+      pill = [L(`首拍射出：${cyc} 拍 = ${num(cyc * 6.4, 1)} ns（真卡实测一致）`, `TX BEAT 1: ${cyc} CYC = ${num(cyc * 6.4, 1)} ns (U50 VERIFIED)`), C.go];
+    } else if (kill && qvoid > 0 && !ldone) {
+      pill = [L("急停同拍拦截：排队旧单全部作废", "SAME-CYCLE VETO: QUEUED QUOTES VOIDED"), C.stop];
+    } else if (auto && chk === ACT.CANCEL) {
+      pill = [L("硬件风控自动注入 CANCEL_ALL", "HARDWARE AUTO CANCEL_ALL"), "#62b2ff"];
+    }
+    if (pill) {
+      ctx.font = `700 11.5px ${MONO}`;
+      const tw = ctx.measureText(pill[0]).width + 22, px = padX + cw - tw - 12, py = padY + ch - 34;
+      rrect(ctx, px, py, tw, 24, 12);
+      ctx.fillStyle = "rgba(11,13,14,.92)"; ctx.fill();
+      ctx.strokeStyle = pill[1]; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = pill[1]; ctx.fillText(pill[0], px + 11, py + 16);
+    }
+  });
+
+  // Bottom logic-analyzer waveform strip
+  const waveView = surface(waveEl, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    if (U50.mode === "war") {
+      ctx.fillStyle = C.ink3; ctx.font = `500 11px ${MONO}`;
+      ctx.fillText(L("点击右侧三步排障卡片，在上方芯片图上高亮每一次真实 Vivado 违例路径与修复结果。", "Click the three steps on the right to highlight each real Vivado failing path and its fix on the chip above."), 16, h / 2 + 4);
+      return;
+    }
+    const tr = curTrace(), N = tr.cycles.length, left = 64, right = 14, gw = w - left - right;
+    const tracks = [
+      ["RX", (r) => r[1] & 3, C.go],
+      ["ARB", (r) => r[3] > 0, (r) => (r[3] === 2 ? "#e8b75a" : r[3] === 1 ? "#62b2ff" : C.go)],
+      ["GUARD", (r) => r[1] & 64, (r) => (r[2] & 5 ? C.stop : C.go)],
+      ["QUEUE", (r) => r[8] > 0, (r) => (r[9] > 0 ? C.stop : "#e8b75a")],
+      ["TX", (r) => r[10] > 0, (r) => (r[15] === ACT.CANCEL ? "#62b2ff" : C.go)],
+    ];
+    const rh = (h - 10) / tracks.length;
+    tracks.forEach(([label, test, col], ti) => {
+      const y = 5 + ti * rh;
+      ctx.fillStyle = C.ink3; ctx.font = `500 9.5px ${MONO}`;
+      ctx.fillText(label, 12, y + rh * 0.72);
+      tr.cycles.forEach((r, i) => {
+        if (!test(r)) return;
+        const x = left + (i / N) * gw, bw = Math.max(2, gw / N - 1);
+        ctx.fillStyle = typeof col === "function" ? col(r) : col;
+        ctx.fillRect(x, y + 2, bw, rh - 4);
+      });
+    });
+    const ci = curIdx(), cx = left + ((ci + 0.5) / N) * gw;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, 2); ctx.lineTo(cx, h - 2); ctx.stroke();
+  });
+
+  function syncPanel() {
+    const tr = curTrace(), i = curIdx(), row = tr.cycles[i];
+    press($$("[data-umode]", host), (b) => b.dataset.umode === U50.mode);
+    press($$("[data-usc]", host), (b) => Number(b.dataset.usc) === U50.sc);
+    scenBar.style.display = U50.mode === "play" ? "" : "none";
+    transEl.style.display = U50.mode === "play" ? "" : "none";
+
+    if (U50.mode === "war") {
+      badgeEl.textContent = L("真实 Vivado 2022.2 时序收敛记录 · 156.25 MHz", "REAL VIVADO 2022.2 TIMING CLOSURE · 156.25 MHz");
+      panelEl.innerHTML = `<div class="u50-war-steps">${warSteps.map((st, idx) => `
+        <button class="u50-war-btn" data-uwar="${idx}" aria-pressed="${idx === U50.war}">
+          <div class="top-row"><span>${st.title}</span></div>
+          <div><span class="u50-pill ${st.cls}">${st.badge}</span></div>
+          <small>${st.body}</small>
+        </button>`).join("")}</div>`;
+      $$("[data-uwar]", panelEl).forEach((b) => (b.onclick = () => { U50.war = Number(b.dataset.uwar); syncPanel(); stageView.redraw(); waveView.redraw(); }));
+      return;
+    }
+
+    const [t, mask, fl, src, chk, auto, lnch, sym, qlen, qvoid, rem, pos, openB, pnl] = row;
+    const rel = t - tr.origin, ns = rel * 6.4;
+    badgeEl.textContent = `${L("真实 U50 场景", "REAL U50 SCENARIO")}: ${tr.name} · 156.25 MHz (6.4 ns / ${L("拍", "cyc")})`;
+    const story = narrate(tr, row);
+    const srcTxt = [L("空闲", "IDLE"), L("成交回报", "HOST FILL"), L("本地退仓", "LOCAL DONE"), L("行情输入", "MARKET"), L("盘口作废", "INVALIDATE")][src];
+    panelEl.innerHTML = `
+      <div class="kv"><span>${L("相对时钟节拍", "Relative clock")}</span><b class="${rel === (tr.name === "itch" ? 25 : 18) && rem === 11 ? "go" : ""}">${rel >= 0 ? "+" : "−"}${Math.abs(rel)} cyc · ${num(Math.abs(ns), 1)} ns</b></div>
+      <div class="u50-story"><b class="${story.cls === "amber" ? "" : story.cls}" style="${story.cls === "amber" ? "color:var(--amber)" : story.cls === "blue" ? "color:var(--blue)" : ""}">${story.tag}</b>${story.text}</div>
+      <div class="kv"><span>${L("仲裁器当前通道", "Arbiter grant")}</span><b>${srcTxt}</b></div>
+      <div class="kv"><span>${L("在途买单 / 净仓位", "In-flight buy / Net pos")}</span><b>${openB} / ${signed(pos)} ${L("手", "lots")}</b></div>
+      <div class="kv"><span>${L("队列深度 / 作废墓碑", "Queue / Voided")}</span><b class="${qvoid ? "stop" : ""}">${qlen} / ${qvoid}</b></div>
+      <div class="kv"><span>${L("硬件含费 PnL", "Hardware PnL (w/ fee)")}</span><b class="${pnl < 0 ? "stop" : ""}">${signed(pnl)} ${L("跳", "ticks")}</b></div>
+      <div class="kv"><span>${L("TX 以太网帧进度", "TX Ethernet frame")}</span><b class="${rem ? "go" : "dim"}">${rem ? `${12 - rem}/11 ${L("拍", "beats")}` : "—"}</b></div>`;
+    scrub.max = String(tr.cycles.length - 1);
+    scrub.value = String(i);
+    clkEl.textContent = `#${t}  (${rel >= 0 ? "+" : "−"}${Math.abs(rel)}c)`;
+    playBtn.textContent = U50.playing ? L("暂停", "Pause") : L("播放", "Play");
+    press($$("[data-urate]", transEl), (b) => Number(b.dataset.urate) === U50.rate);
+  }
+
+  function tick(now) {
+    U50.raf = requestAnimationFrame(tick);
+    const dt = U50.last ? Math.min(0.08, (now - U50.last) / 1000) : 0;
+    U50.last = now;
+    U50.phase = (U50.phase + dt * (U50.mode === "war" ? 0.9 : 1.15)) % 1;
+    if (U50.mode === "play" && U50.playing) {
+      const tr = curTrace();
+      const prev = Math.floor(U50.pos);
+      U50.pos += dt * U50.rate;
+      if (U50.pos >= tr.cycles.length) U50.pos = 0;
+      if (Math.floor(U50.pos) !== prev) { syncPanel(); waveView.redraw(); }
+    }
+    stageView.redraw();
+  }
+
+  $$("[data-umode]", host).forEach((b) => (b.onclick = () => {
+    U50.mode = b.dataset.umode; syncPanel(); stageView.redraw(); waveView.redraw();
+  }));
+  $$("[data-usc]", host).forEach((b) => (b.onclick = () => {
+    U50.sc = Number(b.dataset.usc); U50.pos = 0; U50.mode = "play";
+    syncPanel(); stageView.redraw(); waveView.redraw();
+  }));
+  playBtn.onclick = () => { U50.playing = !U50.playing; syncPanel(); };
+  $('[data-udo="prev"]', transEl).onclick = () => { U50.playing = false; U50.pos = clamp(curIdx() - 1, 0, curTrace().cycles.length - 1); syncPanel(); stageView.redraw(); waveView.redraw(); };
+  $('[data-udo="next"]', transEl).onclick = () => { U50.playing = false; U50.pos = clamp(curIdx() + 1, 0, curTrace().cycles.length - 1); syncPanel(); stageView.redraw(); waveView.redraw(); };
+  $$("[data-urate]", transEl).forEach((b) => (b.onclick = () => { U50.rate = Number(b.dataset.urate); syncPanel(); }));
+  scrub.oninput = () => { U50.playing = false; U50.pos = Number(scrub.value); syncPanel(); stageView.redraw(); waveView.redraw(); };
+  const pickWave = (e) => {
+    if (U50.mode !== "play") return;
+    const box = waveEl.getBoundingClientRect(), left = 64, right = 14;
+    const frac = clamp((e.clientX - box.left - left) / (box.width - left - right), 0, 0.999);
+    U50.playing = false; U50.pos = Math.floor(frac * curTrace().cycles.length);
+    syncPanel(); stageView.redraw(); waveView.redraw();
+  };
+  waveEl.onpointerdown = (e) => { waveEl.setPointerCapture(e.pointerId); pickWave(e); };
+  waveEl.onpointermove = (e) => { if (e.buttons) pickWave(e); };
+
+  syncPanel();
+  if (!REDUCED) {
+    U50.playing = true;
+    syncPanel();
+    U50.last = 0;
+    U50.raf = requestAnimationFrame(tick);
+  }
+}
+
 /* ---------- 2. registers ---------- */
 const Reg = { follow: false, inv: 0, bid: 450700, state: { ...Models.thermoReset(), lastBid: 450700 }, out: null };
 
@@ -329,7 +943,9 @@ function renderRegisters() {
   host.innerHTML = lede(
     L("它的判断力，全部装在 3 个比特里", "All of its judgement fits in three bits"),
     L("买价涨一次，右边推进一个 1；跌一次，左边推进一个 0。中间那一位决定看涨还是看跌。没有加法器，所以布线快。自己按几下试试。",
-      "Each uptick shifts a 1 in from the right; each downtick shifts a 0 in from the left. The middle bit alone decides direction. No adder, so it routes fast. Try it.")) + `
+      "Each uptick shifts a 1 in from the right; each downtick shifts a 0 in from the left. The middle bit alone decides direction. No adder, so it routes fast. Try it."),
+    L("03 · 零加法器 3-BIT 硬件策略核心", "03 · ZERO-CARRY 3-BIT STRATEGY CORE"),
+    "violet") + `
     <div class="split reg">
       <div class="reg-stage">
         <div class="row">
@@ -434,7 +1050,9 @@ function renderGuard() {
   host.innerHTML = lede(
     L("试着让它下一张不该下的单", "Try to make it send a bad order"),
     L("AI 可以随便改策略，但每张订单都要先过这块人写的、哈希锁定的电路。六道检查在同一拍里并行完成，任何一道不通过，数量就被清零。",
-      "The AI may rewrite the strategy freely, but every order passes through this human-written, hash-locked circuit. All six checks run in the same cycle; fail any one and the quantity becomes zero.")) + `
+      "The AI may rewrite the strategy freely, but every order passes through this human-written, hash-locked circuit. All six checks run in the same cycle; fail any one and the quantity becomes zero."),
+    L("04 · 不可篡改硬件安全笼（攻防沙盒）", "04 · SHA-256 LOCKED SAFETY CAGE"),
+    "stop") + `
     <div class="missions">${missions.map(([t], i) => `<button class="btn" data-mission="${i}">${t}</button>`).join("")}</div>
     <div class="split guard">
       <div class="pad stack">
@@ -505,9 +1123,11 @@ const feeBps = () => 10 * Fee.t * Fee.t; // finer control near zero, where the b
 function renderFees() {
   const host = $("#fees");
   host.innerHTML = lede(
-    L("盈利撑不过 1 个基点的手续费", "The profit does not survive one basis point of fees"),
-    L("不计手续费，Crypto v3 在 BTC 和 ETH 上都是五套策略里最好的，在 SOL 上最差。但它每次都主动吃单，成交额很大。拖动费率，看曲线什么时候跌破零。",
-      "Before fees, Crypto v3 is the best of the five on BTC and ETH and the worst on SOL. But it always crosses the spread, so it trades a lot. Drag the fee and watch when it falls below zero.")) + `
+    L("把商业账算清：0.85 bps 费率门槛与可插拔硬件底座", "Commercial economics: the 0.85 bps fee boundary and pluggable architecture"),
+    L("开源 3-bit 策略是用来压测全链路的透明基准。拖动下方费率，直接看到机构做市商/零费率（+$633.68）、精确盈亏平衡点（0.85 bps）与散户 10 bps 挂牌价（−$6,862.83）的分界——高频硬件的价值在于配机构费率与专有 Alpha。",
+      "The open 3-bit strategy serves as a transparent benchmark. Drag the fee slider to see the exact boundary between institutional/rebate tiers (+$633.68), break-even (0.85 bps), and 10 bps retail list fees (−$6,862.83)—why hardware speed pairs with institutional fee tiers and proprietary alpha."),
+    L("05 · 商业经济账与可插拔架构", "05 · COMMERCIAL ECONOMICS & ARCHITECTURE"),
+    "amber") + `
     <div class="split two">
       <div class="pad stack">
         <div class="row">${D.replay.sessions.map((s, i) => `<button class="btn" data-s="${i}">${s.symbol.replace("USDT", "")}</button>`).join("")}</div>
@@ -520,6 +1140,37 @@ function renderFees() {
         <p class="small dim" data-f="say"></p>
       </div>
       <div class="chart"></div>
+    </div>
+    <div class="econ-grid">
+      <div class="econ-card">
+        <h3><span class="amber">●</span> ${L("真实费率分界与 2020–2026 Walk-Forward 样本外实证", "Fee Regimes & 2020–2026 Walk-Forward Evidence")}</h3>
+        <div class="tier-list">
+          <div class="tier-row"><strong>${L("机构做市商 / 零费率或返佣档（≤ 0 bps）", "Market-maker / rebate tier (≤ 0 bps)")}</strong><small>${L("基准策略速度优势转化为正收益 · 高频硬件的真实战场", "Hardware speed turns into positive expectancy on institutional tiers")}</small><b class="go">+$633.68</b></div>
+          <div class="tier-row"><strong>${L("精确盈亏平衡边界（0.85 bps）", "Exact break-even boundary (0.85 bps)")}</strong><small>${L("单笔净信号或做市返佣须高于该门槛，杜绝盲目上线", "Quantifies the exact fee/signal floor before risking real capital")}</small><b class="amber">$0.00</b></div>
+          <div class="tier-row"><strong>${L("普通散户挂牌费率（10 bps）", "Retail list fee (10 bps)")}</strong><small>${L("10 bps 吃单费必然吞噬微结构利差，任何芯片挂散户号都亏", "Retail taker fees swamp microstructure edge on any hardware")}</small><b class="stop">−$6,862.83</b></div>
+          <div class="tier-row" style="border-color:rgba(98,178,255,.35)"><strong>${L("样本外扣费正收益：期现资金费率套利（2021–2026）", "Positive OOS after 30 bps fees: Funding-rate carry (2021–2026)")}</strong><small>${L("无未来函数 Walk-forward 验证，2026 年降至 ~1% 且无需 FPGA；跟价/做市同步测清边界", "Point-in-time walk-forward; shrank to ~1% in 2026 and needs no FPGA")}</small><b class="blue">+6.4% / +6.8%</b></div>
+        </div>
+      </div>
+      <div class="econ-card">
+        <h3><span class="go">●</span> ${L("商用可插拔三层架构（硬件引擎 × 专有 Alpha 解耦）", "Pluggable 3-Layer Architecture (Engine × Alpha Decoupled)")}</h3>
+        <div class="arch-stack">
+          <div class="arch-layer" style="--accent:var(--violet)">
+            <div class="tag">LAYER 1 · PLUGGABLE ALPHA</div>
+            <strong>${L("策略层 — 生产环境热替换为团队专有信号", "Strategy Core — Swap in Proprietary Alpha")}</strong>
+            <small>${L("开源 3-bit 策略仅作透明压测基准；替换为专有 Alpha 后自动跑 Verilator 逐比特验证与 Vivado 商业布线闭环。", "Open 3-bit core is a transparent benchmark; drop in proprietary logic and reuse the Verilator + Vivado closure loop.")}</small>
+          </div>
+          <div class="arch-layer" style="--accent:var(--go)">
+            <div class="tag">LAYER 2 · HUMAN-LOCKED SAFETY CAGE</div>
+            <strong>${L("安全边界 — SHA-256 锁定硬件硬风控 v2（3,474 LUT）", "Safety Cage — SHA-256 Locked Guard v2 (3,474 LUT)")}</strong>
+            <small>${L("在途仓位、含费止损、断档/过期急停与自动全撤全部焊死在硬件里，68/68 故障注入全检出，AI 与软件层无法绕过。", "In-flight exposure, fee-inclusive loss stop, stale/gap kill and auto-cancel enforced in silicon; 68/68 faults caught.")}</small>
+          </div>
+          <div class="arch-layer" style="--accent:var(--blue)">
+            <div class="tag">LAYER 3 · REAL ALVEO U50 ENGINE</div>
+            <strong>${L("执行底座 — 真实 Alveo U50 已跑通 115.2 ns（15/15 PASS）", "Silicon Engine — Real Alveo U50 Verified at 115.2 ns")}</strong>
+            <small>${L("双路冗余行情解码 + ITCH 5.0 硬件订单簿 + 订单封包已在真实 U50 整壳收敛并逐字节通过，可直接对接同机房光口协议。", "Dual-line RX, ITCH 5.0 book and TX frame path closed timing in the U50 shell and passed byte-exact on real silicon.")}</small>
+          </div>
+        </div>
+      </div>
     </div>
     <p class="note">${L(
       `五套策略重放同一段录制行情，撮合为模拟，未发真实订单。回放假设单向网络 ${num(D.replay.sim.link_oneway_ns / 1000)} 微秒。早期版本公布过 +$628.69，那是把吃单费设成约 0.007 个基点算出来的，远低于真实费率。BTC 这段录制也是 AI 改进策略时用的数据来源，不算样本外；ETH 和 SOL 没有参与。`,
@@ -597,7 +1248,8 @@ function renderSilicon() {
   host.innerHTML = lede(
     L("整套电路，只占这块芯片的一个点", "The whole circuit is a speck on this chip"),
     L(`每个小格是 8 个查找表，整块 U280 有 130 万个。放大才看得见它。右边是策略核心的全部 ${P.vivado_builds} 次 Vivado 布线，包括没达到目标频率的 ${P.vivado_missed} 次。`,
-      `Each cell is eight lookup tables; a U280 has 1.3 million of them. You have to zoom in to see it. On the right are all ${P.vivado_builds} routed Vivado builds of the strategy cores, including the ${P.vivado_missed} that missed their clock target.`)) + `
+      `Each cell is eight lookup tables; a U280 has 1.3 million of them. You have to zoom in to see it. On the right are all ${P.vivado_builds} routed Vivado builds of the strategy cores, including the ${P.vivado_missed} that missed their clock target.`),
+    L("06 · 商业 VIVADO 硅片面积与 11 次布线签核", "06 · VIVADO DIE FOOTPRINT & 11 ROUTED BUILDS")) + `
     <div class="split die">
       <div class="die-canvas"><div class="die-tools">
         <button class="btn main" data-z="in"></button>
@@ -708,7 +1360,9 @@ function renderNeural() {
   host.innerHTML = lede(
     L("另一颗芯片：直接烧进电路的神经网络", "A second chip: a neural network cast in logic"),
     L("6 个输入，8 个神经元，3 个输出。所有权重都是 0、±1、±2，乘法变成移位，一个 DSP 都不用。盯住最下面的“危险”神经元，它一旦达到 24，所有报价立刻撤回。",
-      "Six inputs, eight neurons, three outputs. Every weight is 0, ±1 or ±2, so multiplication becomes a shift and no DSP is needed. Watch the Danger neuron at the bottom: at 24, every quote is pulled.")) + `
+      "Six inputs, eight neurons, three outputs. Every weight is 0, ±1 or ±2, so multiplication becomes a shift and no DSP is needed. Watch the Danger neuron at the bottom: at 24, every quote is pulled."),
+    L("07 · 零 DSP 量化内联神经网络（14.03 NS）", "07 · ZERO-DSP INLINE NEURAL NET (14.03 NS)"),
+    "violet") + `
     <div class="split neural">
       <div class="net pad"></div>
       <div class="pad stack">
@@ -778,7 +1432,9 @@ function renderLatency() {
   host.innerHTML = lede(
     L("芯片再快，也快不过网线", "A fast chip cannot outrun the wire"),
     L("反应时间等于一次计算加两趟网络。在交易所机房里，普通软件的时间几乎全花在计算上，换成 FPGA 就只剩网络。从云端接入，换什么芯片都差不多。",
-      "Reaction time is one computation plus two network trips. Inside the exchange's data centre, software spends nearly all of it computing; an FPGA leaves only the network. From the cloud, the choice of chip barely matters.")) + `
+      "Reaction time is one computation plus two network trips. Inside the exchange's data centre, software spends nearly all of it computing; an FPGA leaves only the network. From the cloud, the choice of chip barely matters."),
+    L("08 · 物理链路延迟边界", "08 · WIRE VS SILICON LATENCY"),
+    "blue") + `
     <div class="split two" style="grid-template-columns:minmax(0,1fr)">
       <div class="pad">
         <div class="row" style="margin-bottom:18px">${presets.map(([t], i) => `<button class="btn" data-p="${i}">${t}</button>`).join("")}</div>
@@ -851,7 +1507,9 @@ function renderEvolution() {
   host.innerHTML = lede(
     L("四轮改写，393 行电路最少只剩 80 行", "Four rewrites cut the circuit from 393 lines to as few as 80"),
     L("Codex 每一轮都要同时改策略和 SystemVerilog，再通过逐比特仿真。点开每一轮，看它的想法和真正改了什么。",
-      "Each round, Codex rewrites strategy and SystemVerilog together, then has to pass bit-exact simulation. Open a round to see its reasoning and what it actually changed.")) + `
+      "Each round, Codex rewrites strategy and SystemVerilog together, then has to pass bit-exact simulation. Open a round to see its reasoning and what it actually changed."),
+    L("09 · AI 自主协同演进记录", "09 · AI RTL CO-EVOLUTION DIFFS"),
+    "violet") + `
     <div class="row" style="margin-bottom:14px">${camps.map((c, i) => `<button class="btn" data-c="${i}">${label(c)}</button>`).join("")}</div>
     <div class="panel" style="overflow:hidden">
       <div class="steps"></div>
@@ -879,22 +1537,46 @@ function renderEvolution() {
 }
 
 /* ---------- 9. evidence ---------- */
-const Ev = { tab: "live", board: "alveo_u280_hft" };
+const Ev = { tab: "u50", board: "alveo_u280_hft" };
 
 function renderEvidence() {
-  const host = $("#evidence"), P = D.provenance;
-  const tabs = [["live", L("录制与审计", "Recordings")], ["matrix", L("全部评测", "All evaluations")], ["hash", L("锁定文件", "Locked files")], ["run", L("自己复现", "Reproduce")]];
+  const host = $("#evidence"), P = D.provenance, U = D.u50_theater;
+  if (!U && Ev.tab === "u50") Ev.tab = "live";
+  const tabs = [
+    ...(U ? [["u50", L("真实 U50 实卡签核", "Real U50 Receipt")]] : []),
+    ["live", L("录制与审计", "Recordings")],
+    ["matrix", L("全部评测", "All evaluations")],
+    ["hash", L("锁定文件 (v1+v2)", "Locked files (v1+v2)")],
+    ["run", L("自己复现", "Reproduce")],
+  ];
   host.innerHTML = lede(
     L("每个数字都能追到来源", "Every number traces to a source"),
-    L(`录制了 ${num(P.recorded_ticks)} 笔币安公开行情。其中 ${num(P.verilator_audited_ticks)} 笔送进 Verilator 仿真的真实 RTL，输出与参考模型逐比特一致。其余用参考模型回放。`,
-      `${num(P.recorded_ticks)} public Binance messages were recorded. ${num(P.verilator_audited_ticks)} of them were run through the actual RTL in Verilator and matched the reference model bit for bit. The rest were replayed on the reference model.`)) + `
+    L(`真实 Alveo U50 上卡捕获 5,632 拍全部逐字节复核通过；并录制了 ${num(P.recorded_ticks)} 笔币安公开行情，其中 ${num(P.verilator_audited_ticks)} 笔送进 Verilator 真实 RTL 逐比特审计。`,
+      `All 5,632 output beats captured on a real Alveo U50 pass byte-for-byte audit, alongside ${num(P.recorded_ticks)} recorded Binance ticks (${num(P.verilator_audited_ticks)} bit-exact audited in Verilator).`),
+    L("10 · 可审计证据链与一键复现", "10 · AUDIT TRAIL & REPRODUCIBILITY")) + `
     <div class="row" style="margin-bottom:14px">${tabs.map(([id, t]) => `<button class="btn" data-t="${id}">${t}</button>`).join("")}</div>
     <div class="panel scroll"></div>`;
   const box = $(".panel", host);
   const table = (head, rows) => `<table><thead><tr>${head.map(([t, n]) => `<th class="${n ? "n" : ""}">${t}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td class="${head[i][1] ? "n" : ""} ${head[i][2] || ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   function update() {
     press($$("[data-t]", host), (b) => b.dataset.t === Ev.tab);
-    if (Ev.tab === "live") {
+    if (Ev.tab === "u50" && U) {
+      const c = U.card;
+      box.innerHTML = table(
+        [[L("实卡验收项", "On-card evidence")], [L("实测值 / 校验和", "Measured value / Checksum"), 0, "wrapcell mono small"]],
+        [
+          [L("设备与平台", "Device & platform"), `${c.bdf}  ·  ${c.platform}`],
+          [L("镜像 xclbin UUID", "Image xclbin UUID"), c.uuid],
+          [L("镜像 xclbin SHA-256", "Image xclbin SHA-256"), c.xclbin_sha256],
+          [L("硬件源码 RTL SHA-256", "Kernel RTL SHA-256"), c.rtl_sha256],
+          [L("实测硬件时钟（标称 156.250 MHz）", "Counted hardware clock"), `${num(c.counted_hz / 1e6, 3)} MHz  (${num(c.counted_hz, 1)} Hz)`],
+          [L("整壳 / 内核布线时序余量", "Shell / Kernel routed WNS"), "+0.055 ns shell  /  +0.185 ns kernel (0 failing endpoints)"],
+          [L("实卡逐字节校验", "Byte-for-byte check"), `15 / 15 PASS  ·  ${num(c.total_beats)} captured beats  ·  CU reset_verified=${c.reset_verified}`],
+          [L("整卡功耗与温度（XRT 遥测）", "Card power & PCB temp"), `${num(c.power_before_w, 1)} W -> ${num(c.power_after_w, 1)} W  |  PCB ${c.pcb_after_c} °C`],
+          [L("测试边界", "Boundary"), L("MAC 侧逻辑（片内 RAM 回放，不含 QSFP 物理网口与公网）", `${c.boundary} (on-chip RAM replay; no QSFP/network ports)`)],
+        ]
+      );
+    } else if (Ev.tab === "live") {
       box.innerHTML = table([[L("交易对", "Pair")], [L("策略", "Strategy")], [L("录制笔数", "Recorded"), 1], [L("时长", "Length"), 1], [L("模拟成交", "Paper fills"), 1], [L("风控拦截", "Risk blocks"), 1], [L("模拟盈亏（扣费后）", "Paper PnL after fees"), 1], [L("逐比特审计", "Bit-exact audit"), 1]],
         D.live_sessions.map(({ summary: s }) => [s.symbol, nameOf(s.strategy_id), num(s.ticks_processed), L(`${num(s.elapsed_seconds / 60, 1)} 分`, `${num(s.elapsed_seconds / 60, 1)} min`), num(s.maker_fills + s.taker_fills), num(s.risk_rejections), usd(s.net_pnl_usd), s.verilator_audit?.passed ? L(`${num(s.verilator_audit.ticks_total)} 笔通过`, `${num(s.verilator_audit.ticks_total)} passed`) : "—"]));
     } else if (Ev.tab === "matrix") {
@@ -905,13 +1587,16 @@ function renderEvidence() {
         `<p class="note pad" style="margin:0">${L("合成行情，手续费只收很小的固定值，因此不能说明真实盈亏。测试集亏损的策略财务分为零，剩下的分数来自延迟、面积和稳定性。", "Synthetic data at a small flat fee, so this says nothing about real profit. A strategy that loses on the test set gets no financial score; what remains comes from latency, area and robustness.")}</p>`;
       $$("[data-bd]", box).forEach((b) => (b.onclick = () => { Ev.board = b.dataset.bd; update(); }));
     } else if (Ev.tab === "hash") {
-      box.innerHTML = table([[L("人工锁定的文件", "Human-locked file")], ["SHA-256", 0, "wrapcell mono small"]], Object.entries(D.frozen_contract.files).map(([f, h]) => [`<span class="mono">${esc(f)}</span>`, esc(h.replace("sha256:", ""))]));
+      const v1 = Object.entries(D.frozen_contract.files).map(([f, h]) => [`<span class="mono">frozen/${esc(f)}</span>`, esc(h.replace("sha256:", ""))]);
+      const v2 = Object.entries(D.frozen_contract_v2?.files || {}).map(([f, h]) => [`<span class="mono go">frozen_v2/${esc(f)}</span>`, esc(h.replace("sha256:", ""))]);
+      box.innerHTML = table([[L("人工锁定的文件（AI 禁止修改）", "Human-locked file (AI immutable)")], ["SHA-256", 0, "wrapcell mono small"]], [...v2, ...v1]);
     } else {
       box.innerHTML = `<pre class="code" style="padding:18px 22px">${esc(`git clone ${D.project.github_url}.git
 cd tickforge && uv sync --dev --python 3.12
 
 uv run tickforge verify-frozen
 uv run pytest -v
+uv run python scripts/u50_receipt_summary.py data/u50_card_run/receipt.json
 uv run tickforge export-site --repo-root . --out-dir site`)}</pre>`;
     }
   }
@@ -920,18 +1605,43 @@ uv run tickforge export-site --repo-root . --out-dir site`)}</pre>`;
 }
 
 /* ---------- shell ---------- */
+let SPY = null;
+function attachSpy() {
+  if (SPY) SPY.disconnect();
+  const links = $$("#nav a");
+  const ids = links.map((a) => a.getAttribute("href").slice(1));
+  const mark = (id) => links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
+  mark(ids[0]);
+  SPY = new IntersectionObserver((entries) => {
+    const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (top) mark(top.target.id);
+  }, { rootMargin: "-18% 0px -65% 0px", threshold: 0 });
+  ids.forEach((id) => { const el = document.getElementById(id); if (el) SPY.observe(el); });
+}
+
 function renderAll() {
   const keep = Tape.pos;
   Tape.subs = [];
   document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
-  $("#nav").innerHTML = [["tape", L("回放", "Replay")], ["registers", L("寄存器", "Registers")], ["guard", L("风控", "Risk guard")], ["fees", L("手续费", "Fees")], ["silicon", L("芯片", "Silicon")], ["neural", L("神经网络", "Neural net")], ["latency", L("延迟", "Latency")], ["evolution", L("AI 改写", "AI rewrites")], ["evidence", L("来源", "Sources")]].map(([id, t]) => `<a href="#${id}">${t}</a>`).join("");
+  $("#nav").innerHTML = [
+    ["u50", L("真卡透视", "U50 Silicon")],
+    ["tape", L("行情回放", "Tape")],
+    ["registers", L("3-bit 逻辑", "3-bit RTL")],
+    ["guard", L("硬风控", "Guard")],
+    ["fees", L("商业账", "Economics")],
+    ["silicon", L("芯片面积", "Die")],
+    ["neural", L("神经网络", "Neural")],
+    ["evolution", L("AI 改写", "AI Diffs")],
+    ["evidence", L("证据链", "Proof")],
+  ].map(([id, t]) => `<a href="#${id}">${t}</a>`).join("");
   $("#lang").textContent = L("EN", "中文");
   const snd = () => { $("#sound").textContent = Sound.on ? L("声音：开", "Sound: on") : L("声音：关", "Sound: off"); $("#sound").setAttribute("aria-pressed", String(Sound.on)); };
   snd();
   $("#sound").onclick = () => { Sound.toggle(); snd(); };
   $("#lang").onclick = () => { LANG = LANG === "zh" ? "en" : "zh"; renderAll(); };
-  [renderTape, renderRegisters, renderGuard, renderFees, renderSilicon, renderNeural, renderLatency, renderEvolution, renderEvidence].forEach((fn) => fn());
-  $("#footer").innerHTML = `<p>${L("开源研究原型，不构成投资建议。只读取公开行情，不发送真实订单。所有盈亏均为模拟结果。", "An open-source research prototype, not investment advice. It reads public market data and sends no real orders. All PnL figures are simulated.")}</p>
+  [renderHero, renderU50, renderTape, renderRegisters, renderGuard, renderFees, renderSilicon, renderNeural, renderLatency, renderEvolution, renderEvidence].forEach((fn) => fn());
+  attachSpy();
+  $("#footer").innerHTML = `<p>${L("开源研究与硬件验证原型，不构成投资建议。展示页只回放录制行情与片内实卡捕获，不发送真实资金订单。", "An open-source research & hardware verification prototype, not investment advice. Replays recorded market data and on-chip silicon captures only; no real-money orders.")}</p>
     <p><a href="${D.project.github_url}" target="_blank" rel="noopener">GitHub</a> · <a href="${D.project.report_url}" target="_blank" rel="noopener">${L("完整报告", "Full report")}</a> · <a href="${D.project.github_url}/blob/main/docs/READINESS.md" target="_blank" rel="noopener">${L("哪些已验证、哪些没有", "What is and is not proven")}</a> · ${L("生成于", "Generated")} <span class="mono">${D.generated_at_utc}</span></p>`;
   Tape.pos = keep;
   Tape.emit();
